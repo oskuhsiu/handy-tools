@@ -70,8 +70,8 @@ the setup.
 2. Press Ctrl+A, enter a directory such as `~/Projects`, then press Enter.
 3. Use ↑/↓ to select that root. Its immediate directories appear in the next
    column; use → and ↑/↓ to select a project.
-4. Press Enter to exit and `cd` there, or Ctrl+O to open it with your external
-   `hd` while leaving qnav running. Use Ctrl+L to choose a Git branch and open
+4. Press Enter to exit and `cd` there, or Ctrl+O to open it in a Herdr workspace
+   while leaving qnav running. Use Ctrl+L to choose a Git branch and open
    its workspace; qnav uses `hd open` for an existing worktree and `hd new`
    when the branch does not have one yet. To create a branch, select its base
    (for example `main`), press Ctrl+N, enter the new name, and press Enter.
@@ -99,7 +99,7 @@ fall back to another column's selection.
 | Tab | Adopt the selected search result and continue column browsing |
 | Esc | Clear the filter and restore browsing, or cancel an input/confirmation |
 | Enter | Exit qnav and change the calling shell's directory; requires wrapper |
-| Ctrl+O | Run external `hd` at the target; keep qnav open |
+| Ctrl+O | Open the target in a Herdr workspace; keep qnav open |
 | Ctrl+L | Choose a local Git branch; Enter opens its workspace, Ctrl+N creates from it |
 | Ctrl+D (branch picker) | Confirm deletion of the selected branch merged into this checkout's HEAD |
 | Ctrl+X (branch picker) | Confirm `hd rm <branch>` to remove its linked workspace; keeps the branch |
@@ -142,8 +142,9 @@ mouse navigation. Mouse capture is disabled when qnav exits.
 ## Exploration and refresh
 
 In normal browsing, children are read as you select their parents. Filtering
-explores all roots at every directory depth. Columns scroll horizontally to keep
-the focused directory visible within the terminal width.
+explores all roots at every directory depth. As you move through the hierarchy,
+columns scroll horizontally to keep the focused column visible. When two or more
+columns fit, the selected directory's children are shown beside it.
 
 There is no filesystem watcher. If another program adds, removes, or renames a
 directory:
@@ -217,8 +218,9 @@ Pasted newlines do not submit a form.
 `hd` and `herdr` must be executable commands on `PATH`, not aliases or shell
 functions. Plain browsing and Enter do not require either tool.
 
-- **Ctrl+O:** the target must be inside a Git repository. qnav runs your existing
-  `hd` there; workspace behavior belongs to that tool.
+- **Ctrl+O:** qnav uses Git to check the target directory. Inside a Git
+  checkout, it runs `hd` with its usual layout behavior. Outside Git checkouts,
+  it creates and focuses a Herdr workspace at the target without applying a layout.
 - **Ctrl+L:** the target must be inside a Git repository. qnav lists local
   branches, shows whether each already has a worktree, and runs `hd open
   <branch>` or `hd new <branch>` after you select one. Esc closes the picker

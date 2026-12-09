@@ -44,6 +44,16 @@ def run(binary):
             terminal.send(b"\r")
             project = root / "new-project"
             terminal.wait(lambda: project.is_dir() and "Target: " + str(project) in terminal.screen.text(), "mkdir selects verified child")
+            terminal.send(b"\x0f")
+            plain_workspace = fixture / "herdr.record"
+            terminal.wait(lambda: plain_workspace.exists() and "Action completed" in terminal.screen.text(), "open non-Git directory as a plain workspace")
+            assert plain_workspace.read_bytes().split(b"\0") == [
+                os.fsencode(project), b"workspace", b"create", b"--cwd",
+                os.fsencode(project), b"--focus", b"",
+            ]
+            assert not (fixture / "hd.record").exists()
+            assert not (project / ".git").exists()
+            plain_workspace.unlink()
             terminal.send(b"\x07")
             terminal.contains("[x] Cancel")
             terminal.send(b"\r")
@@ -159,7 +169,7 @@ def run(binary):
                 pass
             else:
                 raise AssertionError("qnav exited before reaping its hd child")
-            print("PASS PTY actions: mkdir, Git init confirmation, hd/pane exact cwd/argv, merged branch deletion and hd rm default-cancel/confirm/refresh, preserved branch, Ctrl-C child reap and terminal cleanup")
+            print("PASS PTY actions: mkdir, plain workspace, Git init confirmation, hd/pane exact cwd/argv, merged branch deletion and hd rm default-cancel/confirm/refresh, preserved branch, Ctrl-C child reap and terminal cleanup")
         finally:
             terminal.close()
 

@@ -44,7 +44,7 @@ fn shortcut_help(width: u16, height: u16) -> Vec<Line<'static>> {
             ("↑↓", "select"),
             ("←→", "columns"),
             ("Enter", "cd"),
-            ("Ctrl+O", "hd"),
+            ("Ctrl+O", "open"),
             ("Ctrl+P", "pane"),
             ("Ctrl+C", "exit"),
         ],
@@ -264,7 +264,7 @@ pub fn draw(frame: &mut Frame, app: &App) -> HitMap {
             ActionKind::ChangeDirectory => "Change directory",
             ActionKind::Mkdir => "Create child directory",
             ActionKind::GitInit => "Git init",
-            ActionKind::OpenHd => "Open hd",
+            ActionKind::OpenHd => "Open workspace",
             ActionKind::OpenPane => "Open shell pane",
             ActionKind::ListBranches => "List branches",
             ActionKind::OpenBranchWorkspace => "Open branch workspace",
@@ -472,7 +472,12 @@ fn draw_columns(
     let start = if matches!(app.navigation, Navigation::Filter(_)) {
         manual_offset.min(count.saturating_sub(visible))
     } else {
-        focus.saturating_sub(visible - 1)
+        let right_edge = if visible > 1 {
+            (focus + 1).min(count - 1)
+        } else {
+            focus
+        };
+        right_edge.saturating_sub(visible - 1)
     };
     let widths = vec![Constraint::Ratio(1, visible as u32); visible];
     let columns = Layout::horizontal(widths).split(area);

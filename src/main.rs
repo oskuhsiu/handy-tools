@@ -48,11 +48,11 @@ fn options() -> Result<Option<Options>, String> {
                     "{}",
                     help.replace(
                         "Ctrl-O hd  Ctrl-P Herdr pane",
-                        "Ctrl-O hd  Ctrl-L branch workspace  Ctrl-P Herdr pane",
+                        "Ctrl-O open workspace  Ctrl-L branch workspace  Ctrl-P Herdr pane",
                     )
                     .replace(
                         "Without shell setup, browsing, hd, pane, mkdir and git init still work.",
-                        "Without shell setup, browsing, hd, branch workspace, pane, mkdir and git init still work.",
+                        "Without shell setup, browsing, opening workspaces and panes, mkdir and git init still work.",
                     )
                     .replace(
                         "Ctrl-R refresh branch  Ctrl-L reload all roots",

@@ -298,7 +298,7 @@ fn git_classification_distinguishes_nonrepo_nested_root_and_fatal() {
     }
     fixture.script(
         "git",
-        "echo 'fatal: not a git repository (or any of the parent directories): .git' >&2; exit 128",
+        "printf '%s\\n' 'git: warning: temporary directory unavailable' 'fatal: not a git repository (or any of the parent directories): .git' >&2; exit 128",
     );
     actions.start_check(
         3,
@@ -315,7 +315,7 @@ fn git_classification_distinguishes_nonrepo_nested_root_and_fatal() {
     ));
     actions.start_check(
         4,
-        ActionKind::OpenHd,
+        ActionKind::ListBranches,
         fixture.root.clone(),
         CancelToken::default(),
     );
@@ -327,19 +327,16 @@ fn git_classification_distinguishes_nonrepo_nested_root_and_fatal() {
         }
     ));
     fixture.script("git", "echo 'fatal: permission denied' >&2; exit 128");
-    actions.start_check(
-        5,
-        ActionKind::GitInit,
-        fixture.root.clone(),
-        CancelToken::default(),
-    );
-    assert!(matches!(
-        wait(&actions).outcome,
-        ActionOutcome::Failed {
-            uncertain: false,
-            ..
-        }
-    ));
+    for (id, kind) in [(5, ActionKind::GitInit), (6, ActionKind::OpenHd)] {
+        actions.start_check(id, kind, fixture.root.clone(), CancelToken::default());
+        assert!(matches!(
+            wait(&actions).outcome,
+            ActionOutcome::Failed {
+                message,
+                uncertain: false,
+            } if message.contains("permission denied")
+        ));
+    }
 }
 
 #[test]

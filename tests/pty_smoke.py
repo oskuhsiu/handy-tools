@@ -210,7 +210,7 @@ def smoke(binary):
                     compact = "".join(line.strip() for line in target_lines)
                     return str(root / "alpha") in compact or "Resize to read full target:" in terminal.screen.text()
                 terminal.wait(full_target_or_hint, "full selected target or explicit resize hint")
-                for shortcut in ("Ctrl+O hd", "Ctrl+L branch", "Ctrl+P pane", "Ctrl+C exit", "Ctrl+A add root", "Ctrl+N mkdir", "Ctrl+G git init", "Ctrl+R refresh branch", "Ctrl+F reload roots"):
+                for shortcut in ("Ctrl+O open", "Ctrl+L branch", "Ctrl+P pane", "Ctrl+C exit", "Ctrl+A add root", "Ctrl+N mkdir", "Ctrl+G git init", "Ctrl+R refresh branch", "Ctrl+F reload roots"):
                     terminal.contains(shortcut, "readable complete shortcut " + shortcut)
                 assert b"38;2;245;247;250" in terminal.output, "missing high-contrast help text"
                 assert b"48;2;24;29;36" in terminal.output, "missing help background"
@@ -279,11 +279,19 @@ def smoke(binary):
                     selected_target(terminal, deep_root)
                     target = deep_root
                     for component in components:
+                        terminal.contains(component, f"contents of {target.name} visible before Right")
                         terminal.send(RIGHT)
-                        terminal.contains(component)
                         terminal.send(DOWN)
                         target = target / component
                         selected_target(terminal, target)
+                    terminal.contains(f"{deep_target.name} · ", "selected directory's preview is visible")
+                    terminal.send(LEFT)
+                    terminal.contains(f"> {deep_target.parent.name}", "focus returned to parent")
+                    selected_target(terminal, deep_target.parent)
+                    terminal.contains(f"· {deep_target.name}", "parent shows its child after Left")
+                    assert f"{deep_target.name} · " not in terminal.screen.text(), "viewport stayed on the previous level"
+                    terminal.send(RIGHT)
+                    selected_target(terminal, deep_target)
                 else:
                     terminal.send(b"deepneedle")
                     selected_target(terminal, deep_target)

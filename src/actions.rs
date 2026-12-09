@@ -302,6 +302,7 @@ struct Prepared {
     path: PathBuf,
     git: Option<PathBuf>,
     tool: Option<PathBuf>,
+    plain_workspace: bool,
     branch: Option<OsString>,
     branch_mode: Option<BranchWorkspaceMode>,
     branch_create: Option<BranchCreate>,
@@ -385,6 +386,7 @@ impl Worker {
             path: request.path.clone(),
             git: None,
             tool: None,
+            plain_workspace: false,
             branch: None,
             branch_mode: None,
             branch_create: request.branch_create.clone(),
@@ -585,36 +587,25 @@ impl Worker {
                 }
             } else {
                 let diagnostic = String::from_utf8_lossy(&output.stderr);
+                let fatal = diagnostic.lines().find(|line| line.starts_with("fatal: "));
                 if output.status.code() != Some(128)
-                    || !diagnostic.starts_with("fatal: not a git repository")
+                    || !fatal.is_some_and(|line| line.starts_with("fatal: not a git repository"))
                 {
                     return failed(
                         format!("Cannot inspect Git repository: {}", output.diagnostic()),
                         false,
                     );
                 }
-                if matches!(
-                    request.kind,
-                    ActionKind::OpenHd
-                        | ActionKind::ListBranches
-                        | ActionKind::OpenBranchWorkspace
-                        | ActionKind::CreateBranch
-                        | ActionKind::DeleteBranch
-                        | ActionKind::RemoveBranchWorkspace
-                ) {
-                    return failed(
-                        if request.kind == ActionKind::OpenHd {
-                            "hd requires a Git repository; use Ctrl-P or Ctrl-G"
-                        } else {
-                            "Branch workspace requires a Git repository"
-                        },
-                        false,
-                    );
+                match request.kind {
+                    ActionKind::GitInit => {
+                        confirmation = Some(format!(
+                            "Initialize a Git repository in {}?",
+                            display_path(&request.path)
+                        ));
+                    }
+                    ActionKind::OpenHd => prepared.plain_workspace = true,
+                    _ => return failed("Branch workspace requires a Git repository", false),
                 }
-                confirmation = Some(format!(
-                    "Initialize a Git repository in {}?",
-                    display_path(&request.path)
-                ));
             }
             prepared.git = Some(git);
             if matches!(
@@ -627,7 +618,12 @@ impl Worker {
                 .as_ref()
                 .is_some_and(|create| create.mode == BranchCreateMode::Workspace)
             {
-                prepared.tool = match find_executable("hd", &self.environment) {
+                let program = if prepared.plain_workspace {
+                    "herdr"
+                } else {
+                    "hd"
+                };
+                prepared.tool = match find_executable(program, &self.environment) {
                     Ok(p) => Some(p),
                     Err(e) if request.kind == ActionKind::RemoveBranchWorkspace => {
                         return failed(
@@ -1437,6 +1433,17 @@ impl Worker {
             ActionKind::GitInit => (
                 prepared.git.as_ref().unwrap(),
                 vec![OsStr::new("init"), OsStr::new("--initial-branch=main")],
+                Duration::from_secs(10),
+            ),
+            ActionKind::OpenHd if prepared.plain_workspace => (
+                prepared.tool.as_ref().unwrap(),
+                vec![
+                    OsStr::new("workspace"),
+                    OsStr::new("create"),
+                    OsStr::new("--cwd"),
+                    request.path.as_os_str(),
+                    OsStr::new("--focus"),
+                ],
                 Duration::from_secs(10),
             ),
             ActionKind::OpenHd => (

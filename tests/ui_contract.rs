@@ -27,7 +27,7 @@ fn shortcut_help_is_bold_high_contrast_and_complete_in_narrow_panes() {
             .join("\n");
         for command in [
             "Enter cd",
-            "Ctrl+O hd",
+            "Ctrl+O open",
             "Ctrl+L branch",
             "Ctrl+P pane",
             "Ctrl+C exit",
