@@ -1,0 +1,17 @@
+/.build/
+/.swiftpm/
+/dist/
+/Packages/
+
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.dSYM
+*.dSYM/
+
+.DS_Store
+._*
+*.swp
+*.swo
+*~
