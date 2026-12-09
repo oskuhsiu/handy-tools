@@ -219,8 +219,10 @@ Pasted newlines do not submit a form.
 functions. Plain browsing and Enter do not require either tool.
 
 - **Ctrl+O:** qnav uses Git to check the target directory. Inside a Git
-  checkout, it runs `hd` with its usual layout behavior. Outside Git checkouts,
-  it creates and focuses a Herdr workspace at the target without applying a layout.
+  checkout, it runs `hd` with its usual layout selection. Outside Git checkouts,
+  qnav creates and focuses a Herdr workspace using `non-git.json` from the global
+  Herdr layouts directory. Codex opens on the left at 60% width and a shell
+  opens on the right at 40%. Both panes start in the selected directory.
 - **Ctrl+L:** the target must be inside a Git repository. qnav lists local
   branches, shows whether each already has a worktree, and runs `hd open
   <branch>` or `hd new <branch>` after you select one. Esc closes the picker
@@ -275,6 +277,18 @@ Linux has not been verified. Windows is unsupported, and no Fish wrapper is
 provided. A blocked operating-system filesystem call cannot always be cancelled;
 SIGKILL cannot guarantee terminal cleanup. Path revalidation is not a sandbox
 against a hostile filesystem.
+
+### Herdr layouts
+
+`herdr-layout/` keeps copies of `dev.json` for `hd` and `non-git.json` for qnav.
+To set up the layouts from this checkout, copy them into your Herdr layouts
+directory. This command preserves any layouts you already have there.
+
+```sh
+layout_dir="${HD_LAYOUT_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr/layouts}"
+mkdir -p "$layout_dir"
+cp -n herdr-layout/*.json "$layout_dir/"
+```
 
 ## Development
 

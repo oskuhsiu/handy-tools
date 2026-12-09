@@ -1,0 +1,21 @@
+{
+  "type": "split",
+  "direction": "right",
+  "ratio": 0.5642458,
+  "first": {
+    "type": "pane",
+    "command": ["codex"]
+  },
+  "second": {
+    "type": "split",
+    "direction": "down",
+    "ratio": 0.7,
+    "first": {
+      "type": "pane",
+      "command": ["keifu"]
+    },
+    "second": {
+      "type": "pane"
+    }
+  }
+}

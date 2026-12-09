@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Terminal action wiring: real isolated mkdir/Git, fake hd/Herdr executables."""
 import argparse
+import json
 import os
 from pathlib import Path
+import select
 import shlex
+import socket
 import subprocess
 import sys
 import tempfile
@@ -18,13 +21,37 @@ def run(binary):
         root, commands = fixture / "root", fixture / "bin"
         root.mkdir()
         commands.mkdir()
-        for name in ("hd", "herdr"):
-            script = commands / name
-            script.write_text("#!/bin/sh\nprintf '%s\\0' \"$PWD\" \"$@\" > \"$QNAV_TEST_RECORD/" + name + ".record\"\n")
-            script.chmod(0o700)
+        hd = commands / "hd"
+        hd.write_text("#!/bin/sh\nprintf '%s\\0' \"$PWD\" \"$@\" > \"$QNAV_TEST_RECORD/hd.record\"\n")
+        hd.chmod(0o700)
+        herdr = commands / "herdr"
+        herdr.write_text(
+            "#!/bin/sh\n"
+            "case \"$1:$2\" in\n"
+            "  status:server)\n"
+            "    printf '%s\\0' \"$@\" > \"$QNAV_TEST_RECORD/status.record\"\n"
+            "    printf '%s\\n' \"$QNAV_TEST_SERVER\"\n"
+            "    ;;\n"
+            "  *)\n"
+            "    printf '%s\\0' \"$PWD\" \"$@\" > \"$QNAV_TEST_RECORD/herdr.record\"\n"
+            "    if [ \"$1:$2\" = workspace:create ]; then\n"
+            "      printf '%s\\n' '{\"result\":{\"tab\":{\"tab_id\":\"w1:t1\"}}}'\n"
+            "    fi\n"
+            "    ;;\n"
+            "esac\n"
+        )
+        herdr.chmod(0o700)
+        socket_path = fixture / "herdr.sock"
         config = fixture / "config.json"
         configure(config, [root])
+        config_home = fixture / "xdg"
+        layouts = config_home / "herdr" / "layouts"
+        layouts.mkdir(parents=True)
+        layout = json.loads((REPO / "herdr-layout" / "non-git.json").read_text())
+        layout["first"]["label"] = "Installed Codex"
+        (layouts / "non-git.json").write_text(json.dumps(layout))
         env = os.environ.copy()
+        env.pop("HD_LAYOUT_DIR", None)
         # Git/hd tests never inherit repository-bound state from the test driver.
         for key in list(env):
             if key.startswith("GIT_"):
@@ -32,6 +59,8 @@ def run(binary):
         git_config = fixture / "gitconfig"
         git_config.write_text("[init]\n\tdefaultBranch = master\n")
         env.update(TERM="xterm-256color", QNAV_TEST_RECORD=str(fixture),
+                   QNAV_TEST_SERVER=json.dumps({"socket": str(socket_path)}),
+                   XDG_CONFIG_HOME=str(config_home),
                    GIT_CONFIG_GLOBAL=str(git_config), GIT_CONFIG_SYSTEM="/dev/null",
                    PATH=str(commands) + os.pathsep + env.get("PATH", ""))
         terminal = Terminal([str(binary), "--config", str(config)], env, fixture,
@@ -44,16 +73,47 @@ def run(binary):
             terminal.send(b"\r")
             project = root / "new-project"
             terminal.wait(lambda: project.is_dir() and "Target: " + str(project) in terminal.screen.text(), "mkdir selects verified child")
-            terminal.send(b"\x0f")
-            plain_workspace = fixture / "herdr.record"
-            terminal.wait(lambda: plain_workspace.exists() and "Action completed" in terminal.screen.text(), "open non-Git directory as a plain workspace")
-            assert plain_workspace.read_bytes().split(b"\0") == [
+            with socket.socket(socket.AF_UNIX) as server:
+                server.bind(str(socket_path))
+                server.listen()
+                terminal.send(b"\x0f")
+                terminal.wait(lambda: select.select([server], [], [], 0)[0], "connect to Herdr to apply workspace layout")
+                connection, _ = server.accept()
+                with connection, connection.makefile("rb") as stream:
+                    connection.settimeout(5)
+                    request = stream.readline()
+                    assert request.endswith(b"\n"), request
+                    assert json.loads(request) == {
+                        "id": "qnav-layout-apply",
+                        "method": "layout.apply",
+                        "params": {
+                            "tab_id": "w1:t1",
+                            "focus": True,
+                            "root": {
+                                "type": "split",
+                                "direction": "right",
+                                "ratio": 0.6,
+                                "first": {
+                                    "type": "pane",
+                                    "cwd": str(project),
+                                    "command": ["codex"],
+                                    "label": "Installed Codex",
+                                },
+                                "second": {"type": "pane", "cwd": str(project)},
+                            },
+                        },
+                    }
+                    connection.sendall(b'{"id":"qnav-layout-apply","result":{}}\n')
+            terminal.contains("Action completed", "open non-Git directory with Codex and shell")
+            workspace_record = fixture / "herdr.record"
+            assert (fixture / "status.record").read_bytes().split(b"\0") == [b"status", b"server", b"--json", b""]
+            assert workspace_record.read_bytes().split(b"\0") == [
                 os.fsencode(project), b"workspace", b"create", b"--cwd",
                 os.fsencode(project), b"--focus", b"",
             ]
             assert not (fixture / "hd.record").exists()
             assert not (project / ".git").exists()
-            plain_workspace.unlink()
+            workspace_record.unlink()
             terminal.send(b"\x07")
             terminal.contains("[x] Cancel")
             terminal.send(b"\r")
@@ -169,7 +229,7 @@ def run(binary):
                 pass
             else:
                 raise AssertionError("qnav exited before reaping its hd child")
-            print("PASS PTY actions: mkdir, plain workspace, Git init confirmation, hd/pane exact cwd/argv, merged branch deletion and hd rm default-cancel/confirm/refresh, preserved branch, Ctrl-C child reap and terminal cleanup")
+            print("PASS PTY actions: mkdir, non-Git Codex and shell workspace, Git init confirmation, hd/pane exact cwd/argv, merged branch deletion and hd rm default-cancel/confirm/refresh, preserved branch, Ctrl-C child reap and terminal cleanup")
         finally:
             terminal.close()
 

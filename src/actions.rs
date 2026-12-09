@@ -6,15 +6,17 @@ use crate::{
     },
     scan::validate_directory,
 };
+use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
     ffi::{OsStr, OsString},
     fs::{self, OpenOptions},
-    io::{Read, Write},
+    io::{BufRead, BufReader, Read, Write},
     os::unix::{
         ffi::{OsStrExt, OsStringExt},
         fs::{MetadataExt, OpenOptionsExt, PermissionsExt},
         io::AsRawFd,
+        net::UnixStream,
         process::CommandExt,
     },
     path::{Path, PathBuf},
@@ -1394,6 +1396,112 @@ impl Worker {
         Ok(branches)
     }
 
+    fn open_plain_workspace(&self, herdr: &Path, request: &Request) -> Result<(), ActionOutcome> {
+        let env = |key: &str| {
+            self.environment
+                .get(OsStr::new(key))
+                .filter(|value| !value.is_empty())
+        };
+        let layout_dir = env("HD_LAYOUT_DIR")
+            .map(PathBuf::from)
+            .or_else(|| {
+                env("XDG_CONFIG_HOME")
+                    .map(PathBuf::from)
+                    .or_else(|| env("HOME").map(|home| Path::new(home).join(".config")))
+                    .map(|config| config.join("herdr/layouts"))
+            })
+            .ok_or_else(|| failed("Set HD_LAYOUT_DIR, XDG_CONFIG_HOME, or HOME", false))?;
+        let layout_file = layout_dir.join("non-git.json");
+        let layout_error = |error: String| {
+            failed(
+                format!(
+                    "Cannot load Herdr layout {}: {error}",
+                    display_path(&layout_file)
+                ),
+                false,
+            )
+        };
+        let bytes = fs::read(&layout_file).map_err(|error| layout_error(error.to_string()))?;
+        let mut root: Value =
+            serde_json::from_slice(&bytes).map_err(|error| layout_error(error.to_string()))?;
+        let cwd = request.path.to_str().unwrap();
+        set_layout_cwd(&mut root, cwd).map_err(|error| layout_error(error.into()))?;
+
+        let timeout = Duration::from_secs(10);
+        let status = self.command(
+            herdr,
+            &["status", "server", "--json"].map(OsStr::new),
+            request,
+            timeout,
+            false,
+        )?;
+        if !status.status.success() {
+            return Err(failed(
+                format!("Cannot locate Herdr server: {}", status.diagnostic()),
+                false,
+            ));
+        }
+        let status: Value = serde_json::from_slice(&status.stdout)
+            .map_err(|error| failed(format!("Cannot read Herdr server status: {error}"), false))?;
+        let socket = status["socket"]
+            .as_str()
+            .ok_or_else(|| failed("Herdr server status has no socket path", false))?;
+        let workspace = self.command(
+            herdr,
+            &["workspace", "create", "--cwd", cwd, "--focus"].map(OsStr::new),
+            request,
+            timeout,
+            true,
+        )?;
+        if !workspace.status.success() {
+            return Err(failed(
+                format!("Herdr workspace creation failed: {}", workspace.diagnostic()),
+                true,
+            ));
+        }
+        let layout_failed = |message: String| {
+            failed(
+                format!("Cannot apply layout to the new Herdr workspace: {message}"),
+                true,
+            )
+        };
+        let workspace: Value = serde_json::from_slice(&workspace.stdout)
+            .map_err(|error| layout_failed(error.to_string()))?;
+        let tab_id = workspace["result"]["tab"]["tab_id"]
+            .as_str()
+            .ok_or_else(|| layout_failed("Herdr did not return a tab ID".into()))?;
+        let payload = json!({
+            "id": "qnav-layout-apply",
+            "method": "layout.apply",
+            "params": { "tab_id": tab_id, "focus": true, "root": root },
+        });
+        if request.cancel.is_cancelled() || self.shutdown.is_cancelled() {
+            return Err(ActionOutcome::Cancelled { uncertain: true });
+        }
+        let mut stream =
+            UnixStream::connect(socket).map_err(|error| layout_failed(error.to_string()))?;
+        stream
+            .set_read_timeout(Some(timeout))
+            .and_then(|()| stream.set_write_timeout(Some(timeout)))
+            .and_then(|()| writeln!(stream, "{payload}"))
+            .map_err(|error| layout_failed(error.to_string()))?;
+        let mut reply = Vec::new();
+        BufReader::new(stream)
+            .take(64 * 1024)
+            .read_until(b'\n', &mut reply)
+            .map_err(|error| layout_failed(error.to_string()))?;
+        let reply: Value =
+            serde_json::from_slice(&reply).map_err(|error| layout_failed(error.to_string()))?;
+        if reply.get("result").is_some() {
+            Ok(())
+        } else {
+            let message = reply["error"]["message"]
+                .as_str()
+                .unwrap_or("Herdr returned an invalid layout response");
+            Err(layout_failed(display_os(OsStr::new(message))))
+        }
+    }
+
     fn run(&mut self, request: &Request) -> ActionOutcome {
         if request.kind == ActionKind::Mkdir {
             let Some(name) = &request.child_name else {
@@ -1429,21 +1537,19 @@ impl Worker {
         if request.kind == ActionKind::CreateBranch {
             return self.run_branch_create(&prepared, request);
         }
+        if prepared.plain_workspace {
+            return match self.open_plain_workspace(prepared.tool.as_ref().unwrap(), request) {
+                Ok(()) => ActionOutcome::Completed {
+                    message: "Action completed. Opened Herdr workspace".into(),
+                    created: None,
+                },
+                Err(outcome) => outcome,
+            };
+        }
         let (executable, args, duration): (&Path, Vec<&OsStr>, Duration) = match request.kind {
             ActionKind::GitInit => (
                 prepared.git.as_ref().unwrap(),
                 vec![OsStr::new("init"), OsStr::new("--initial-branch=main")],
-                Duration::from_secs(10),
-            ),
-            ActionKind::OpenHd if prepared.plain_workspace => (
-                prepared.tool.as_ref().unwrap(),
-                vec![
-                    OsStr::new("workspace"),
-                    OsStr::new("create"),
-                    OsStr::new("--cwd"),
-                    request.path.as_os_str(),
-                    OsStr::new("--focus"),
-                ],
                 Duration::from_secs(10),
             ),
             ActionKind::OpenHd => (
@@ -1511,6 +1617,24 @@ impl Worker {
         }
     }
 }
+
+fn set_layout_cwd(node: &mut Value, cwd: &str) -> Result<(), &'static str> {
+    match node["type"].as_str() {
+        Some("pane") => {
+            let pane = node.as_object_mut().unwrap();
+            pane.insert("cwd".into(), json!(cwd));
+            pane.remove("pane_id");
+        }
+        Some("split") => {
+            for child in ["first", "second"] {
+                set_layout_cwd(node.get_mut(child).ok_or("split needs two children")?, cwd)?;
+            }
+        }
+        _ => return Err("expected a pane or split node"),
+    }
+    Ok(())
+}
+
 fn failed(message: impl Into<String>, uncertain: bool) -> ActionOutcome {
     ActionOutcome::Failed {
         message: message.into(),

@@ -1,0 +1,12 @@
+{
+  "type": "split",
+  "direction": "right",
+  "ratio": 0.6,
+  "first": {
+    "type": "pane",
+    "command": ["codex"]
+  },
+  "second": {
+    "type": "pane"
+  }
+}
