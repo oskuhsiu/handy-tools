@@ -36,7 +36,7 @@ hd [--layout NAME]
 hd new <branch> [--base REF] [--layout NAME] [--no-open]
 hd open <branch> [--layout NAME]
 hd list
-hd close
+hd close [-y]
 hd rm [branch|path]
 hd layout save [name]
 hd layout init [name]
@@ -299,6 +299,8 @@ hd close
 `hd` asks for confirmation before closing the current workspace. Press **`y` or `Y` once** to confirm immediately; Enter is not required. Any other key cancels. This closes **Herdr state only** and keeps the Git checkout/worktree intact.
 
 If the current workspace is a primary workspace with linked-worktree workspaces still open, Herdr requires explicit group intent. `hd` detects `workspace_group_close_required` and asks for a second confirmation before closing the whole Herdr workspace group.
+
+Run `hd close -y` to skip both confirmation prompts. If Herdr requires a group close, this also closes the linked workspaces in that group.
 
 Equivalent raw Herdr command:
 

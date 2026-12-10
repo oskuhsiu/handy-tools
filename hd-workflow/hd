@@ -561,15 +561,18 @@ confirm_action() {
 }
 
 close_workspace() {
+  local assume_yes="${1:-}"
   local workspace_id="${HERDR_WORKSPACE_ID:-}" response code
   [[ -n "$workspace_id" ]] || die "Not inside a Herdr workspace"
 
-  log "Close current Herdr workspace?"
-  log "  workspace: $workspace_id"
-  log "  cwd: ${PWD:-unknown}"
-  if ! confirm_action "Continue? [y/N] "; then
-    log "Cancelled"
-    return
+  if [[ "$assume_yes" != -y ]]; then
+    log "Close current Herdr workspace?"
+    log "  workspace: $workspace_id"
+    log "  cwd: ${PWD:-unknown}"
+    if ! confirm_action "Continue? [y/N] "; then
+      log "Cancelled"
+      return
+    fi
   fi
 
   if response="$(herdr workspace close "$workspace_id")"; then
@@ -592,7 +595,7 @@ close_workspace() {
 
   warn "This workspace has linked worktree workspaces."
   warn "Closing it requires closing the entire Herdr group."
-  if ! confirm_action "Close the whole group? [y/N] "; then
+  if [[ "$assume_yes" != -y ]] && ! confirm_action "Close the whole group? [y/N] "; then
     log "Cancelled"
     return
   fi
@@ -696,7 +699,7 @@ Usage:
                                         Create a new worktree; keep workspace closed with --no-open
   hd open <branch> [--layout NAME]      Open an existing worktree
   hd list                               List checkouts and Herdr state
-  hd close                              Close current Herdr workspace
+  hd close [-y]                         Close current Herdr workspace
   hd rm [branch|path]                   Remove linked worktree; never branch
   hd layout save [name]                 Save current Herdr tab layout globally
   hd layout init [name]                 Copy global layout into repo-local .herdr
@@ -708,7 +711,7 @@ Rules:
   hd new    requires that the branch is not already checked out in a worktree.
   --no-open creates the worktree but leaves its Herdr workspace closed.
   hd open   requires that the branch already has a Git worktree checkout.
-  hd close  closes Herdr state only; it never removes the Git worktree.
+  hd close  keeps the Git worktree. Use -y to confirm workspace and group closure.
   --layout  is a bootstrap layout only; existing Herdr workspaces are focused unchanged.
   Layouts   resolve repo/.herdr/layouts first, then ~/.config/herdr/layouts.
 
@@ -754,10 +757,10 @@ main() {
       list_workspaces
       ;;
     close)
-      (( $# == 0 )) || die "Usage: hd close"
+      [[ $# -eq 0 || ( $# -eq 1 && "${1:-}" == -y ) ]] || die "Usage: hd close [-y]"
       need herdr
       need jq
-      close_workspace
+      close_workspace "$@"
       ;;
     rm)
       (( $# <= 1 )) || die "Usage: hd rm [branch|path]"
