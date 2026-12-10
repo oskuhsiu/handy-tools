@@ -6,7 +6,7 @@ Use the [aye CLI](../aye/README.md) to change tasks or synchronize them.
 
 ## Install and start
 
-With Rust/Cargo and a native build toolchain, run from the repository root:
+With Rust/Cargo and a native build toolchain, run from the monorepo's `aye/` directory:
 
 ```sh
 cargo install --path aye --force --locked
@@ -224,7 +224,7 @@ see [diagnostics](../aye/skill/refs/diagnostics.md).
 
 ## Checks and measured limits
 
-From the repository root:
+From the monorepo's `aye/` directory:
 
 ```sh
 make -C aye-view test

@@ -1,4 +1,4 @@
-# DevKit
+# Handy Tools
 
 Personal tools for development, project navigation and design handoff.
 
@@ -9,3 +9,7 @@ Personal tools for development, project navigation and design handoff.
 | [hd-workflow](hd-workflow/README.md) | Git worktree and Herdr workspace helper |
 | [mess-app](mess-app/README.md) | macOS menu bar utility for inspecting development processes |
 | [quick-navi-tool](quick-navi-tool/README.md) | Terminal directory navigator with worktree and Herdr integration |
+
+From `figma-plugin+skill/figma-plugin/`, run `npm ci` and `npm run build` before importing `manifest.json` as a development plugin in Figma.
+
+Git branches and linked worktrees apply to the entire repository.

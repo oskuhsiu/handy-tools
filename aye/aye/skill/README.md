@@ -31,7 +31,7 @@ require copying aye's source tree or planning documents.
 ## Prerequisites and installation
 
 Install Git and the aye executable on the agent's PATH. To build aye from its
-source checkout, run from the repository root using Cargo's configured/default
+source checkout, run from the monorepo's `aye/` directory using Cargo's configured/default
 installation location:
 
 ```sh

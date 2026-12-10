@@ -5,7 +5,7 @@ and claims immediately. Independent clones synchronize explicitly with `aye sync
 
 ## Install and verify
 
-Requires Rust/Cargo and Git on PATH. From the repository root:
+Requires Rust/Cargo and Git on PATH. From the monorepo's `aye/` directory:
 
 ```sh
 cd aye
@@ -19,8 +19,8 @@ Installation uses Cargo's configured/default location (`$CARGO_HOME/bin`, normal
 installs the current build before running black-box tests against `aye` on PATH.
 Python 3 is needed only for the verification scripts. Disposable test repositories
 live in ignored `test/`; executable checks are tracked in `verification/`.
-These paths are relative to this `aye/` package directory. From the repository
-root, `make -C aye test` runs the same checks. Deleting `test/` and `target/`
+These paths are relative to the CLI package directory. From the monorepo root,
+`make -C aye/aye test` runs the same checks. Deleting `test/` and `target/`
 removes disposable fixtures and build output; tests and Cargo recreate them.
 
 The [agent skill](skill/SKILL.md) and its [human installation guide](skill/README.md)

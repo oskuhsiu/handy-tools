@@ -13,9 +13,10 @@ Currently tested on macOS. Building requires Rust 1.88+ and Cargo; changing the
 calling shell's directory requires Bash or Zsh. Git, `hd`, and Herdr are optional
 and needed only for their respective actions.
 
+From the Handy Tools checkout, run:
+
 ```sh
-git clone https://github.com/oskuhsiu/quick-navi-cli-tool.git
-cd quick-navi-cli-tool
+cd quick-navi-tool
 cargo install --path . --locked
 ```
 
@@ -32,7 +33,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 shell's working directory, so qnav provides a small shell function that performs
 the final `cd` after qnav exits.
 
-From the cloned repository, load **one** wrapper matching your current shell:
+From the `quick-navi-tool/` directory, load **one** wrapper matching your current shell:
 
 ```sh
 # Zsh

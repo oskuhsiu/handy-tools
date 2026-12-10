@@ -1,4 +1,4 @@
-name: CI
+name: aye CI
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: aye
 
 jobs:
   test:

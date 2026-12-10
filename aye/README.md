@@ -1,7 +1,6 @@
 # aye tools
 
-Two Rust tools share the root `.git/`, source history and task state: **aye**
-manages tasks; **aye-view** explores them in a read-only terminal UI.
+**aye** manages Git-backed tasks. **aye-view** explores the same task state in a read-only terminal UI.
 
 | Directory | Contents |
 | --- | --- |
@@ -12,7 +11,7 @@ manages tasks; **aye-view** explores them in a read-only terminal UI.
 
 ## Install
 
-From this repository root, with Rust/Cargo and a native build toolchain:
+From the monorepo's `aye/` directory, with Rust/Cargo and a native build toolchain:
 
 ```sh
 cargo install --path aye --force --locked
@@ -106,7 +105,7 @@ task scope. Density is session-only; `0` resets it without recentering.
 
 ## Development checks
 
-From the repository root:
+From the monorepo's `aye/` directory:
 
 ```sh
 make -C aye test

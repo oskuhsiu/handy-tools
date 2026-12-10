@@ -5,7 +5,7 @@ tests, including the 10,000-task scale case. Shared aye source changes also
 require `make -C aye test`.
 
 The installed-binary suite requires Git, installed aye, a Unix PTY (macOS or
-Linux), Python 3 and the pinned terminal emulator dependencies. From repo root:
+Linux), Python 3 and the pinned terminal emulator dependencies. From the monorepo's `aye/` directory:
 
 ```sh
 cargo install --path aye --force --locked
