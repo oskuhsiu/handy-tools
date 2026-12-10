@@ -1,0 +1,5952 @@
+{
+  "codex_version": "codex-cli 0.146.0",
+  "schema_version": 1,
+  "settings": [
+    {
+      "choices": [],
+      "description": "Agent-related settings (thread limits, etc.).",
+      "key": "agents",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Default model for spawned subagents when the spawn call does not select one.",
+      "key": "agents.default_subagent_model",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Default reasoning effort for spawned subagents when the spawn call does not select one.",
+      "key": "agents.default_subagent_reasoning_effort",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Whether multi-agent tools are enabled. Defaults to true. An enabled `features.multi_agent_v2` setting takes precedence.",
+      "key": "agents.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to record a model-visible message when an agent turn is interrupted. Defaults to true.",
+      "key": "agents.interrupt_message",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Maximum number of spawned agent threads that can be open concurrently per session. When unset, the selected multi-agent backend uses its default.",
+      "key": "agents.max_concurrent_threads_per_session",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Maximum nesting depth for V1 agent threads. Ignored by V2.",
+      "key": "agents.max_depth",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "agents.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Path to a role-specific config layer. Relative paths are resolved relative to the `config.toml` that defines them.",
+      "key": "agents.<name>.config_file",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Human-facing role documentation used in spawn tool guidance. Required unless supplied by the referenced agent role file.",
+      "key": "agents.<name>.description",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Candidate nicknames for agents spawned with this role.",
+      "key": "agents.<name>.nickname_candidates",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Whether the model may request a login shell for shell-based tools. Default to `true`\n\nIf `true`, the model may request a login shell (`login = true`), and omitting `login` defaults to using a login shell. If `false`, the model can never use a login shell: `login = true` requests are rejected, and omitting `login` defaults to a non-login shell.",
+      "key": "allow_login_shell",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, disables analytics across Codex product surfaces in this machine. Defaults to `true`.",
+      "key": "analytics",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, disables analytics across Codex product surfaces in this profile.",
+      "key": "analytics.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Default approval policy for executing commands.",
+      "key": "approval_policy",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "untrusted | on-request | table | never"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "approval_policy.granular",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Whether to allow MCP elicitation prompts.",
+      "key": "approval_policy.granular.mcp_elicitations",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to allow prompts triggered by the `request_permissions` tool.",
+      "key": "approval_policy.granular.request_permissions",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to allow prompts triggered by execpolicy `prompt` rules.",
+      "key": "approval_policy.granular.rules",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to allow shell command approval requests, including inline `with_additional_permissions` and `require_escalated` requests.",
+      "key": "approval_policy.granular.sandbox_approval",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to allow approval prompts triggered by skill script execution.",
+      "key": "approval_policy.granular.skill_approval",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [
+        "user",
+        "auto_review",
+        "guardian_subagent"
+      ],
+      "description": "Configures who approval requests are routed to for review once they have been escalated. This does not disable separate safety checks such as ARC.",
+      "key": "approvals_reviewer",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "user | auto_review | guardian_subagent"
+    },
+    {
+      "choices": [],
+      "description": "Settings for app-specific controls.",
+      "key": "apps",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Default settings for all apps.",
+      "key": "apps._default",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "user",
+        "auto_review",
+        "guardian_subagent"
+      ],
+      "description": "Reviewer for approval prompts unless overridden by per-app settings.",
+      "key": "apps._default.approvals_reviewer",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "user | auto_review | guardian_subagent"
+    },
+    {
+      "choices": [
+        "auto",
+        "prompt",
+        "writes",
+        "approve"
+      ],
+      "description": "Approval mode for tools unless overridden by per-app or per-tool settings.",
+      "key": "apps._default.default_tools_approval_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | prompt | writes | approve"
+    },
+    {
+      "choices": [],
+      "description": "Whether tools with `destructive_hint = true` are allowed by default.",
+      "key": "apps._default.destructive_enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, apps are disabled unless overridden by per-app settings.",
+      "key": "apps._default.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether tools with `open_world_hint = true` are allowed by default.",
+      "key": "apps._default.open_world_enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Config values for a single app/connector.",
+      "key": "apps.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "user",
+        "auto_review",
+        "guardian_subagent"
+      ],
+      "description": "Reviewer for approval prompts from this app, overriding the thread default.",
+      "key": "apps.<name>.approvals_reviewer",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "user | auto_review | guardian_subagent"
+    },
+    {
+      "choices": [
+        "auto",
+        "prompt",
+        "writes",
+        "approve"
+      ],
+      "description": "Approval mode for tools in this app unless a tool override exists.",
+      "key": "apps.<name>.default_tools_approval_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | prompt | writes | approve"
+    },
+    {
+      "choices": [],
+      "description": "Whether tools are enabled by default for this app.",
+      "key": "apps.<name>.default_tools_enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether tools with `destructive_hint = true` are allowed for this app.",
+      "key": "apps.<name>.destructive_enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, Codex does not surface this app.",
+      "key": "apps.<name>.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether tools with `open_world_hint = true` are allowed for this app.",
+      "key": "apps.<name>.open_world_enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Per-tool settings for this app.",
+      "key": "apps.<name>.tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Per-tool settings for a single app tool.",
+      "key": "apps.<name>.tools.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "auto",
+        "prompt",
+        "writes",
+        "approve"
+      ],
+      "description": "Approval mode for this tool.",
+      "key": "apps.<name>.tools.<name>.approval_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | prompt | writes | approve"
+    },
+    {
+      "choices": [],
+      "description": "Whether this tool is enabled. `Some(true)` explicitly allows this tool.",
+      "key": "apps.<name>.tools.<name>.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Optional product SKU forwarded on host-owned Codex Apps MCP requests.",
+      "key": "apps_mcp_product_sku",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Machine-local realtime audio device preferences used by realtime voice.",
+      "key": "audio",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "audio.microphone",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "audio.speaker",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Optional policy instructions for the guardian auto-reviewer.",
+      "key": "auto_review",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Additional policy instructions inserted into the guardian prompt.",
+      "key": "auto_review.policy",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Maximum poll window for background terminal output (`write_stdin`), in milliseconds. Default: `300000` (5 minutes).",
+      "key": "background_terminal_max_timeout",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Base URL for requests to ChatGPT (as opposed to the OpenAI API).",
+      "key": "chatgpt_base_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "When `true`, checks for Codex updates on startup and surfaces update prompts. Set to `false` only if your Codex updates are centrally managed. Defaults to `true`.",
+      "key": "check_for_update_on_startup",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [
+        "file",
+        "keyring",
+        "auto",
+        "ephemeral"
+      ],
+      "description": "Preferred backend for storing CLI auth credentials. file (default): Use a file in the Codex home directory. keyring: Use an OS-specific keyring service. auto: Use the keyring if available, otherwise use a file.",
+      "key": "cli_auth_credentials_store",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "file | keyring | auto | ephemeral"
+    },
+    {
+      "choices": [],
+      "description": "Compact prompt used for history compaction.",
+      "key": "compact_prompt",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Debugging and reproducibility settings.",
+      "key": "debug",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "debug.config_lockfile",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Allow replaying a lock generated by a different Codex version.",
+      "key": "debug.config_lockfile.allow_codex_version_mismatch",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Directory where Codex writes effective session config lock files.",
+      "key": "debug.config_lockfile.export_dir",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Lockfile to replay as the authoritative effective config.",
+      "key": "debug.config_lockfile.load_path",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Save fields resolved from the model catalog/session configuration.",
+      "key": "debug.config_lockfile.save_fields_resolved_from_model_catalog",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Default permissions profile to apply. Names starting with `:` refer to built-in profiles; other names are resolved from the `[permissions]` table.",
+      "key": "default_permissions",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Opaque desktop settings stored alongside the rest of config.toml.",
+      "key": "desktop",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Developer instructions inserted as a `developer` role message.",
+      "key": "developer_instructions",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "When true, disables burst-paste detection for typed input entirely. All characters are inserted as they are received, and no buffering or placeholder replacement will occur for fast keypress bursts.",
+      "key": "disable_paste_burst",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "experimental_compact_prompt_file",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Replaces the built-in realtime start instructions inserted into developer messages when realtime becomes active.",
+      "key": "experimental_realtime_start_instructions",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Overrides only the WebRTC realtime call creation base URL. This is separate from `experimental_realtime_ws_base_url` because WebRTC call creation is HTTP, while sideband control is websocket.",
+      "key": "experimental_realtime_webrtc_call_base_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Overrides only the realtime conversation websocket transport instructions (the `Op::RealtimeConversation` `/ws` session.update instructions) without changing normal prompts.",
+      "key": "experimental_realtime_ws_backend_prompt",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Overrides only the realtime conversation websocket transport base URL (the `Op::RealtimeConversation` `/v1/realtime` connection) without changing normal provider HTTP requests.",
+      "key": "experimental_realtime_ws_base_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Selects the realtime websocket model/snapshot used for the `Op::RealtimeConversation` connection.",
+      "key": "experimental_realtime_ws_model",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Replaces the synthesized realtime startup context appended to websocket session instructions. An empty string disables startup context injection entirely.",
+      "key": "experimental_realtime_ws_startup_context",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. When set, app-server fetches thread-scoped config from a remote service at this endpoint.",
+      "key": "experimental_thread_config_endpoint",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Selects the thread store implementation.",
+      "key": "experimental_thread_store",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "local"
+      ],
+      "description": "",
+      "key": "experimental_thread_store.type",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "local"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "experimental_use_unified_exec_tool",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Centralized feature flags (new). Prefer this over individual toggles.",
+      "key": "features",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.apply_patch_freeform",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.apply_patch_streaming_events",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.apps",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.apps_mcp_path_override",
+      "kind": "readonly",
+      "stage": "removed",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.apps_mcp_path_override.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.apps_mcp_path_override.path",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.auth_elicitation",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.browser_use",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.browser_use_external",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.browser_use_full_cdp_access",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.chronicle",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.code_mode",
+      "kind": "readonly",
+      "stage": "under development",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "Exact tool namespaces to expose only as direct model tools. These tools bypass deferral, remain top-level in code-mode-only sessions, and are omitted from the nested code-mode tool surface.",
+      "key": "features.code_mode.direct_only_tool_namespaces",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.code_mode.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Exact tool namespaces to omit from the code-mode nested tool surface.",
+      "key": "features.code_mode.excluded_tool_namespaces",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.code_mode_buffered_exec",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.code_mode_host",
+      "kind": "readonly",
+      "stage": "stable",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "Fail instead of running embedded V8 when the standalone host is unavailable.",
+      "key": "features.code_mode_host.disable_in_process_fallback",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.code_mode_host.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.code_mode_only",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.codex_git_commit",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.codex_hooks",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.collab",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.collaboration_modes",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.computer_use",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.concurrent_reasoning_summaries",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.connectors",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.current_time_reminder",
+      "kind": "readonly",
+      "stage": "under development",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [
+        "system",
+        "external"
+      ],
+      "description": "",
+      "key": "features.current_time_reminder.clock_source",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "system | external"
+    },
+    {
+      "choices": [
+        "any_inference",
+        "after_user_or_tool_output"
+      ],
+      "description": "Which inference boundaries may receive current-time reminders.",
+      "key": "features.current_time_reminder.delivery_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "any_inference | after_user_or_tool_output"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.current_time_reminder.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.current_time_reminder.reminder_interval_seconds",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Expose the input-interruptible `clock.sleep` tool.",
+      "key": "features.current_time_reminder.sleep_tool",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.default_mode_request_user_input",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.deferred_executor",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.deferred_tool_world_state",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.elevated_windows_sandbox",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.enable_experimental_windows_sandbox",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.enable_fanout",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.enable_mcp_apps",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.enable_request_compression",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.exec_permission_approvals",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.executor_capability_discovery",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.experimental_use_unified_exec_tool",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.experimental_windows_sandbox",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.external_agent_memory_import",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.external_migration",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.fast_mode",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.goals",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.guardian_approval",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.guardianv2",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.hooks",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.image_detail_original",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.image_generation",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.imagegenext",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.in_app_browser",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.in_app_updates",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.item_ids",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.js_repl",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.js_repl_tools_only",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.local_thread_store_compression",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.mcp_2026_07_28",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.memories",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.memory_tool",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.mentions_v2",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.multi_agent",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.multi_agent_mode",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.multi_agent_v2",
+      "kind": "readonly",
+      "stage": "stable",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.default_wait_timeout_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Exposes `model` and `reasoning_effort` on the multi-agent v2 spawn tool and adds corresponding guidance to root and subagent usage hints.",
+      "key": "features.multi_agent_v2.expose_spawn_agent_model_overrides",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.hide_spawn_agent_metadata",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.max_concurrent_threads_per_session",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.max_wait_timeout_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.min_wait_timeout_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.multi_agent_mode_hint_text",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.non_code_mode_only",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.root_agent_usage_hint_text",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.subagent_usage_hint_text",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.tool_namespace",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Deprecated compatibility field. Its value is ignored.",
+      "key": "features.multi_agent_v2.usage_hint_enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.multi_agent_v2.usage_hint_text",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Expose the multi-agent v2 `wait_agent` tool.",
+      "key": "features.multi_agent_v2.wait_agent_enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (experimental).",
+      "key": "features.network_proxy",
+      "kind": "readonly",
+      "stage": "experimental",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.allow_local_binding",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.allow_upstream_proxy",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.dangerously_allow_all_unix_sockets",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.dangerously_allow_non_loopback_proxy",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.domains",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "allow",
+        "deny"
+      ],
+      "description": "",
+      "key": "features.network_proxy.domains.<name>",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "allow | deny"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.enable_socks5",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.enable_socks5_udp",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [
+        "limited",
+        "full"
+      ],
+      "description": "",
+      "key": "features.network_proxy.mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "limited | full"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.proxy_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.socks_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.network_proxy.unix_sockets",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "allow",
+        "deny"
+      ],
+      "description": "",
+      "key": "features.network_proxy.unix_sockets.<name>",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "allow | deny"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.non_prefixed_mcp_tool_names",
+      "kind": "readonly",
+      "stage": "under development",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.non_prefixed_mcp_tool_names.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "MCP servers whose tools should omit the legacy `mcp__` namespace prefix.",
+      "key": "features.non_prefixed_mcp_tool_names.server_names",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.personality",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.plugin_hooks",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.plugin_sharing",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.plugins",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (experimental).",
+      "key": "features.prevent_idle_sleep",
+      "kind": "boolean",
+      "stage": "experimental",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.realtime_conversation",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.remote_compaction_v2",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.remote_control",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.remote_models",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.remote_plugin",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.request_permissions",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.request_permissions_tool",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.request_rule",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.resize_all_images",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.respect_system_proxy",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.responses_websockets",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.responses_websockets_v2",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.rollout_budget",
+      "kind": "readonly",
+      "stage": "under development",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.rollout_budget.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.rollout_budget.limit_tokens",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.rollout_budget.prefill_token_weight",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "number"
+    },
+    {
+      "choices": [],
+      "description": "Remaining weighted-token values that trigger reminders when crossed.",
+      "key": "features.rollout_budget.reminder_at_remaining_tokens",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<integer>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.rollout_budget.sampling_token_weight",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "number"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.runtime_metrics",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.search_tool",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.secret_auth_storage",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.shell_snapshot",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.shell_tool",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.shell_zsh_fork",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.skill_env_var_dependency_prompt",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.skill_mcp_dependency_install",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.skill_search",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.sqlite",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.standalone_web_search",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.steer",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.telepathy",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.terminal_resize_reflow",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.terminal_visualization_instructions",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.token_budget",
+      "kind": "readonly",
+      "stage": "under development",
+      "value_type": "boolean | table"
+    },
+    {
+      "choices": [],
+      "description": "Additional tokens available after the compaction threshold for fallback note-taking.",
+      "key": "features.token_budget.auto_compact_fallback_buffer_tokens",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Developer message sampled before an automatic context-window rollover.",
+      "key": "features.token_budget.auto_compact_fallback_prompt",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.token_budget.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Guidance appended to the context-window metadata in a developer message.",
+      "key": "features.token_budget.guidance_message",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Reminder template. `{n_remaining}` is replaced with the tokens remaining before auto-compaction.",
+      "key": "features.token_budget.reminder_message_template",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Number of tokens remaining before auto-compaction when the wrap-up reminder is emitted.",
+      "key": "features.token_budget.reminder_threshold_tokens",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.tool_call_mcp_elicitation",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.tool_search",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.tool_search_always_defer_mcp_tools",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.tool_suggest",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.tui_app_server",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.unavailable_dummy_tools",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.undo",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.unified_exec",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.unified_exec_zsh_fork",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.use_agent_identity",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (deprecated).",
+      "key": "features.use_legacy_landlock",
+      "kind": "boolean",
+      "stage": "deprecated",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.use_linux_sandbox_bwrap",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "features.web_search",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (deprecated).",
+      "key": "features.web_search_cached",
+      "kind": "boolean",
+      "stage": "deprecated",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (deprecated).",
+      "key": "features.web_search_request",
+      "kind": "boolean",
+      "stage": "deprecated",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (stable).",
+      "key": "features.workspace_dependencies",
+      "kind": "boolean",
+      "stage": "stable",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (removed).",
+      "key": "features.workspace_owner_usage_nudge",
+      "kind": "boolean",
+      "stage": "removed",
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, disables feedback collection across Codex product surfaces. Defaults to `true`.",
+      "key": "feedback",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, disables the feedback flow across Codex product surfaces.",
+      "key": "feedback.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [
+        "vscode",
+        "vscode-insiders",
+        "windsurf",
+        "cursor",
+        "none"
+      ],
+      "description": "Optional URI-based file opener. If set, citations to files in the model output will be hyperlinked using the specified URI scheme.",
+      "key": "file_opener",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "vscode | vscode-insiders | windsurf | cursor | none"
+    },
+    {
+      "choices": [],
+      "description": "When set, restricts ChatGPT login to one or more workspace identifiers.",
+      "key": "forced_chatgpt_workspace_id",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [
+        "chatgpt",
+        "api"
+      ],
+      "description": "When set, restricts the login mechanism users may use.",
+      "key": "forced_login_method",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "chatgpt | api"
+    },
+    {
+      "choices": [],
+      "description": "Compatibility-only settings retained so legacy `ghost_snapshot` config still loads.",
+      "key": "ghost_snapshot",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Legacy no-op setting retained for compatibility.",
+      "key": "ghost_snapshot.disable_warnings",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Legacy no-op setting retained for compatibility.",
+      "key": "ghost_snapshot.ignore_large_untracked_dirs",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Legacy no-op setting retained for compatibility.",
+      "key": "ghost_snapshot.ignore_large_untracked_files",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "When set to `true`, `AgentReasoning` events will be hidden from the UI/output. Defaults to `false`.",
+      "key": "hide_agent_reasoning",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Settings that govern if and what will be written to `~/.codex/history.jsonl`.",
+      "key": "history",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "If set, the maximum size of the history file in bytes. The oldest entries are dropped once the file exceeds this limit.",
+      "key": "history.max_bytes",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [
+        "save-all",
+        "none"
+      ],
+      "description": "If true, history entries will not be written to disk.",
+      "key": "history.persistence",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "save-all | none"
+    },
+    {
+      "choices": [],
+      "description": "Lifecycle hooks configured inline in TOML plus user-level overrides.",
+      "key": "hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PermissionRequest",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PermissionRequest[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PermissionRequest[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PermissionRequest[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostCompact",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostCompact[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostCompact[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostCompact[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostToolUse",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostToolUse[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostToolUse[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PostToolUse[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreCompact",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreCompact[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreCompact[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreCompact[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreToolUse",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreToolUse[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreToolUse[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.PreToolUse[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionEnd",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionEnd[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionEnd[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionEnd[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionStart",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionStart[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionStart[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SessionStart[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.Stop",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.Stop[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.Stop[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.Stop[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStart",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStart[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStart[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStart[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStop",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStop[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStop[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.SubagentStop[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.UserPromptSubmit",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.UserPromptSubmit[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.UserPromptSubmit[].hooks",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.UserPromptSubmit[].matcher",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.state",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.state.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.state.<name>.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "hooks.state.<name>.trusted_hash",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Whether to inject the `<apps_instructions>` developer block.",
+      "key": "include_apps_instructions",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to inject the `<collaboration_mode>` developer block.",
+      "key": "include_collaboration_mode_instructions",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to inject the `<environment_context>` user block.",
+      "key": "include_environment_context",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether to inject the `<permissions instructions>` developer block.",
+      "key": "include_permissions_instructions",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "System instructions.",
+      "key": "instructions",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Directory where Codex writes log files. Setting this value explicitly also enables the TUI text log in this directory. Defaults to `$CODEX_HOME/log`.",
+      "key": "log_dir",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "User-level marketplace entries keyed by marketplace name.",
+      "key": "marketplaces",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "marketplaces.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Git revision Codex last successfully activated for this marketplace.",
+      "key": "marketplaces.<name>.last_revision",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Last time Codex successfully added or refreshed this marketplace.",
+      "key": "marketplaces.<name>.last_updated",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Git ref to check out when `source_type` is `git`.",
+      "key": "marketplaces.<name>.ref",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Source location used when the marketplace was added.",
+      "key": "marketplaces.<name>.source",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "git",
+        "local"
+      ],
+      "description": "Source kind used to install this marketplace.",
+      "key": "marketplaces.<name>.source_type",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "git | local"
+    },
+    {
+      "choices": [],
+      "description": "Sparse checkout paths used when `source_type` is `git`.",
+      "key": "marketplaces.<name>.sparse_paths",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Optional fixed port for the local HTTP callback server used during MCP OAuth login. When unset, Codex will bind to an ephemeral port chosen by the OS.",
+      "key": "mcp_oauth_callback_port",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Optional redirect URI to use during MCP OAuth login. When set, this URI is used in the OAuth authorization request instead of the local listener address. The local callback listener still binds to 127.0.0.1 (using `mcp_oauth_callback_port` when provided).",
+      "key": "mcp_oauth_callback_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "auto",
+        "file",
+        "keyring"
+      ],
+      "description": "Preferred backend for storing MCP OAuth credentials. keyring: Use an OS-specific keyring service. https://github.com/openai/codex/blob/main/codex-rs/rmcp-client/src/oauth.rs#L2 file: Use a file in the Codex home directory. auto (default): Use the OS-specific keyring service if available, otherwise use a file.",
+      "key": "mcp_oauth_credentials_store",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | file | keyring"
+    },
+    {
+      "choices": [],
+      "description": "Definition for MCP servers that Codex can reach out to for tool calls.",
+      "key": "mcp_servers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Raw MCP config shape used for deserialization and supported-field JSON Schema generation.\n\nFields that are accepted only to produce targeted validation errors should be skipped in the generated schema.\n\nKeep `TryFrom<RawMcpServerConfig> for McpServerConfig` exhaustively destructuring this struct so new TOML fields cannot be added here without updating the validation/mapping logic that produces [`McpServerConfig`].",
+      "key": "mcp_servers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.args",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [
+        "oauth",
+        "chatgpt"
+      ],
+      "description": "Authentication flow Codex attempts after resolving an HTTP MCP server's configured bearer token and authorization headers, which always take precedence. ChatGPT authentication falls back to stored OAuth credentials when its session provider is unavailable; both modes ultimately fall back to an unauthenticated connection.",
+      "key": "mcp_servers.<name>.auth",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "oauth | chatgpt"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.bearer_token_env_var",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.command",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.cwd",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "auto",
+        "prompt",
+        "writes",
+        "approve"
+      ],
+      "description": "",
+      "key": "mcp_servers.<name>.default_tools_approval_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | prompt | writes | approve"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.disabled_tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.enabled_tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.env",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.env.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.env_http_headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.env_http_headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.env_vars",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string | table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.environment_id",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.http_headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.http_headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Legacy display-name field accepted for backward compatibility.",
+      "key": "mcp_servers.<name>.name",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "OAuth client settings used when Codex launches an MCP OAuth flow.",
+      "key": "mcp_servers.<name>.oauth",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Explicit OAuth client identifier to present during authorization and token exchange.",
+      "key": "mcp_servers.<name>.oauth.client_id",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.oauth_resource",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.required",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.scopes",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.startup_timeout_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.startup_timeout_sec",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "number"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.supports_parallel_tool_calls",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.tool_timeout_sec",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "number"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Per-tool approval settings for a single MCP server tool.",
+      "key": "mcp_servers.<name>.tools.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "auto",
+        "prompt",
+        "writes",
+        "approve"
+      ],
+      "description": "Approval mode for this tool.",
+      "key": "mcp_servers.<name>.tools.<name>.approval_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | prompt | writes | approve"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "mcp_servers.<name>.url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Memories subsystem settings.",
+      "key": "memories",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Model used for memory consolidation.",
+      "key": "memories.consolidation_model",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "When `true`, expose dedicated memory tools through the extension tool surface.",
+      "key": "memories.dedicated_tools",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "When `true`, external context sources mark the thread `memory_mode` as `\"polluted\"`.",
+      "key": "memories.disable_on_external_context",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Model used for thread summarisation.",
+      "key": "memories.extract_model",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, newly created threads are stored with `memory_mode = \"disabled\"` in the state DB.",
+      "key": "memories.generate_memories",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Maximum number of recent raw memories retained for global consolidation.",
+      "key": "memories.max_raw_memories_for_consolidation",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Maximum age of the threads used for memories.",
+      "key": "memories.max_rollout_age_days",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Maximum number of rollout candidates processed per pass.",
+      "key": "memories.max_rollouts_per_startup",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Maximum number of days since a memory was last used before it becomes ineligible for phase 2 selection.",
+      "key": "memories.max_unused_days",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Minimum remaining percentage required in Codex rate-limit windows before memory startup runs.",
+      "key": "memories.min_rate_limit_remaining_percent",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Minimum idle time between last thread activity and memory creation (hours). > 12h recommended.",
+      "key": "memories.min_rollout_idle_hours",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, skip injecting memory usage instructions into developer prompts.",
+      "key": "memories.use_memories",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Optional override of model selection.",
+      "key": "model",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Token usage threshold triggering auto-compaction of conversation history.",
+      "key": "model_auto_compact_token_limit",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [
+        "total",
+        "body_after_prefix"
+      ],
+      "description": "Controls whether the auto-compaction limit applies to the full context or only to tokens after the carried prefix in the current compaction window.",
+      "key": "model_auto_compact_token_limit_scope",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "total | body_after_prefix"
+    },
+    {
+      "choices": [],
+      "description": "Optional path to a JSON model catalog (applied on startup only). Per-thread `config` overrides are accepted but do not reapply this (no-ops).",
+      "key": "model_catalog_json",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Size of the context window for the model, in tokens.",
+      "key": "model_context_window",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Optional path to a file containing model instructions that will override the built-in instructions for the selected model. Users are STRONGLY DISCOURAGED from using this field, as deviating from the instructions sanctioned by Codex will likely degrade model performance.",
+      "key": "model_instructions_file",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Provider to use from the model_providers map.",
+      "key": "model_provider",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "User-defined provider entries that extend the built-in list. Built-in IDs cannot be overridden.",
+      "key": "model_providers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Serializable representation of a provider definition.",
+      "key": "model_providers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Command-backed bearer-token configuration for this provider.",
+      "key": "model_providers.<name>.auth",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Command arguments.",
+      "key": "model_providers.<name>.auth.args",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Command to execute. Bare names are resolved via `PATH`; paths are resolved against `cwd`.",
+      "key": "model_providers.<name>.auth.command",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Working directory used when running the token command.",
+      "key": "model_providers.<name>.auth.cwd",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Maximum age for the cached token before rerunning the command. Set to `0` to disable proactive refresh and only rerun after a 401 retry path.",
+      "key": "model_providers.<name>.auth.refresh_interval_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Maximum time to wait for the token command to exit successfully.",
+      "key": "model_providers.<name>.auth.timeout_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "AWS SigV4 auth configuration for this provider.",
+      "key": "model_providers.<name>.aws",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "AWS profile name to use. When unset, the AWS SDK default chain decides.",
+      "key": "model_providers.<name>.aws.profile",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "AWS region to use for provider-specific endpoints.",
+      "key": "model_providers.<name>.aws.region",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Base URL for the provider's OpenAI-compatible API.",
+      "key": "model_providers.<name>.base_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Optional HTTP headers to include in requests to this provider where the (key, value) pairs are the header name and _environment variable_ whose value should be used. If the environment variable is not set, or the value is empty, the header will not be included in the request.",
+      "key": "model_providers.<name>.env_http_headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "model_providers.<name>.env_http_headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Environment variable that stores the user's API key for this provider.",
+      "key": "model_providers.<name>.env_key",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Optional instructions to help the user get a valid value for the variable and set it.",
+      "key": "model_providers.<name>.env_key_instructions",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Value to use with `Authorization: Bearer <token>` header. Use of this config is discouraged in favor of `env_key` for security reasons, but this may be necessary when using this programmatically.",
+      "key": "model_providers.<name>.experimental_bearer_token",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Additional HTTP headers to include in requests to this provider where the (key, value) pairs are the header name and value.",
+      "key": "model_providers.<name>.http_headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "model_providers.<name>.http_headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Friendly display name.",
+      "key": "model_providers.<name>.name",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Optional query parameters to append to the base URL.",
+      "key": "model_providers.<name>.query_params",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "model_providers.<name>.query_params.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Maximum number of times to retry a failed HTTP request to this provider.",
+      "key": "model_providers.<name>.request_max_retries",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Does this provider require an OpenAI API Key or ChatGPT login token? If true, user is presented with login screen on first run, and login preference and token/key are stored in auth.json. If false (which is the default), login screen is skipped, and API key (if needed) comes from the \"env_key\" environment variable.",
+      "key": "model_providers.<name>.requires_openai_auth",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Idle timeout (in milliseconds) to wait for activity on a streaming response before treating the connection as lost.",
+      "key": "model_providers.<name>.stream_idle_timeout_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Number of times to retry reconnecting a dropped streaming response before failing.",
+      "key": "model_providers.<name>.stream_max_retries",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Whether this provider supports the standalone web-search endpoint.",
+      "key": "model_providers.<name>.supports_standalone_web_search",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Whether this provider supports the Responses API WebSocket transport.",
+      "key": "model_providers.<name>.supports_websockets",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Maximum time (in milliseconds) to wait for a websocket connection attempt before treating it as failed.",
+      "key": "model_providers.<name>.websocket_connect_timeout_ms",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [
+        "responses"
+      ],
+      "description": "Which wire protocol this provider expects.",
+      "key": "model_providers.<name>.wire_api",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "responses"
+    },
+    {
+      "choices": [],
+      "description": "A non-empty reasoning effort value advertised by the model.",
+      "key": "model_reasoning_effort",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "auto",
+        "concise",
+        "detailed",
+        "none"
+      ],
+      "description": "A summary of the reasoning performed by the model. This can be useful for debugging and understanding the model's reasoning process. See https://platform.openai.com/docs/guides/reasoning?api-mode=responses#reasoning-summaries",
+      "key": "model_reasoning_summary",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | concise | detailed | none"
+    },
+    {
+      "choices": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "Optional verbosity control for GPT-5 models (Responses API `text.verbosity`).",
+      "key": "model_verbosity",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "low | medium | high"
+    },
+    {
+      "choices": [],
+      "description": "Collection of in-product notices (different from notifications) See [`crate::types::Notice`] for more details",
+      "key": "notice",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Tracks scopes where external config migration prompts should be suppressed.",
+      "key": "notice.external_config_migration_prompts",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Tracks whether home-level external config migration prompts are hidden.",
+      "key": "notice.external_config_migration_prompts.home",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks the last time the home-level external config migration prompt was shown.",
+      "key": "notice.external_config_migration_prompts.home_last_prompted_at",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Tracks the last time a project-level external config migration prompt was shown.",
+      "key": "notice.external_config_migration_prompts.project_last_prompted_at",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "notice.external_config_migration_prompts.project_last_prompted_at.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Tracks which project paths have opted out of external config migration prompts.",
+      "key": "notice.external_config_migration_prompts.projects",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "notice.external_config_migration_prompts.projects.<name>",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks whether the user opted out of Codex-managed fast defaults.",
+      "key": "notice.fast_default_opt_out",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks whether the user has acknowledged the full access warning prompt.",
+      "key": "notice.hide_full_access_warning",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks whether the user has seen the gpt-5.1-codex-max migration prompt",
+      "key": "notice.hide_gpt-5.1-codex-max_migration_prompt",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks whether the user has seen the model migration prompt",
+      "key": "notice.hide_gpt5_1_migration_prompt",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks whether the user opted out of the rate limit model switch reminder.",
+      "key": "notice.hide_rate_limit_model_nudge",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks whether the user has acknowledged the Windows world-writable directories warning.",
+      "key": "notice.hide_world_writable_warning",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Tracks acknowledged model migrations as old->new model slug mappings.",
+      "key": "notice.model_migrations",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "notice.model_migrations.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Optional external command to spawn for end-user notifications.",
+      "key": "notify",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Base URL override for the built-in `openai` model provider.",
+      "key": "openai_base_url",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Orchestrator-owned feature settings.",
+      "key": "orchestrator",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Settings for a feature owned by the orchestrator.",
+      "key": "orchestrator.mcp",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "orchestrator.mcp.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Settings for a feature owned by the orchestrator.",
+      "key": "orchestrator.skills",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "orchestrator.skills.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Preferred OSS provider for local models, e.g. \"lmstudio\" or \"ollama\".",
+      "key": "oss_provider",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "OTEL configuration.",
+      "key": "otel",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Mark traces with environment (dev, staging, prod, test). Defaults to dev.",
+      "key": "otel.environment",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Optional log exporter",
+      "key": "otel.exporter",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "none | statsig | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-http",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-http.endpoint",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-http.headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-http.headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "binary",
+        "json"
+      ],
+      "description": "",
+      "key": "otel.exporter.otlp-http.protocol",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "binary | json"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-http.tls",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.exporter.otlp-http.tls.ca-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.exporter.otlp-http.tls.client-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.exporter.otlp-http.tls.client-private-key",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-grpc",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-grpc.endpoint",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-grpc.headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-grpc.headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.exporter.otlp-grpc.tls",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.exporter.otlp-grpc.tls.ca-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.exporter.otlp-grpc.tls.client-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.exporter.otlp-grpc.tls.client-private-key",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Log user prompt in traces",
+      "key": "otel.log_user_prompt",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Optional metrics exporter",
+      "key": "otel.metrics_exporter",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "none | statsig | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-http",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-http.endpoint",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-http.headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-http.headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "binary",
+        "json"
+      ],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-http.protocol",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "binary | json"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-http.tls",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.metrics_exporter.otlp-http.tls.ca-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.metrics_exporter.otlp-http.tls.client-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.metrics_exporter.otlp-http.tls.client-private-key",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-grpc",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-grpc.endpoint",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-grpc.headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-grpc.headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.metrics_exporter.otlp-grpc.tls",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.metrics_exporter.otlp-grpc.tls.ca-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.metrics_exporter.otlp-grpc.tls.client-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.metrics_exporter.otlp-grpc.tls.client-private-key",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Attributes to add to every exported trace span.",
+      "key": "otel.span_attributes",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.span_attributes.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Optional trace exporter",
+      "key": "otel.trace_exporter",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "none | statsig | table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-http",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-http.endpoint",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-http.headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-http.headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "binary",
+        "json"
+      ],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-http.protocol",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "binary | json"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-http.tls",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.trace_exporter.otlp-http.tls.ca-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.trace_exporter.otlp-http.tls.client-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.trace_exporter.otlp-http.tls.client-private-key",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-grpc",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-grpc.endpoint",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-grpc.headers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-grpc.headers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.trace_exporter.otlp-grpc.tls",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.trace_exporter.otlp-grpc.tls.ca-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.trace_exporter.otlp-grpc.tls.client-certificate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "A path that is guaranteed to be absolute and normalized (though it is not guaranteed to be canonicalized or exist on the filesystem).\n\nIMPORTANT: When deserializing an `AbsolutePathBuf`, a base path must be set using [AbsolutePathBufGuard::new]. If no base path is set, the deserialization will fail unless the path being deserialized is already absolute.",
+      "key": "otel.trace_exporter.otlp-grpc.tls.client-private-key",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Semicolon-separated `key:value` fields to upsert into W3C tracestate members.",
+      "key": "otel.tracestate",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.tracestate.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "otel.tracestate.<name>.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Named permissions profiles.",
+      "key": "permissions",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "none",
+        "friendly",
+        "pragmatic"
+      ],
+      "description": "Optionally specify a personality for the model",
+      "key": "personality",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "none | friendly | pragmatic"
+    },
+    {
+      "choices": [],
+      "description": "A non-empty reasoning effort value advertised by the model.",
+      "key": "plan_mode_reasoning_effort",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "User-level plugin config entries keyed by plugin name.",
+      "key": "plugins",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "plugins.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "plugins.<name>.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Per-MCP-server policy overlays for MCP servers contributed by this plugin.",
+      "key": "plugins.<name>.mcp_servers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Policy settings for a plugin-provided MCP server.\n\nThis intentionally excludes transport settings: plugin manifests own how the MCP server is launched, while user config owns enablement and tool policy.",
+      "key": "plugins.<name>.mcp_servers.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "auto",
+        "prompt",
+        "writes",
+        "approve"
+      ],
+      "description": "Approval mode for tools in this server unless a tool override exists.",
+      "key": "plugins.<name>.mcp_servers.<name>.default_tools_approval_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | prompt | writes | approve"
+    },
+    {
+      "choices": [],
+      "description": "Explicit deny-list of tools. These tools are removed after applying `enabled_tools`.",
+      "key": "plugins.<name>.mcp_servers.<name>.disabled_tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "When `false`, Codex skips initializing this plugin MCP server.",
+      "key": "plugins.<name>.mcp_servers.<name>.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Explicit allow-list of tools exposed from this server.",
+      "key": "plugins.<name>.mcp_servers.<name>.enabled_tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Per-tool approval settings keyed by tool name.",
+      "key": "plugins.<name>.mcp_servers.<name>.tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Per-tool approval settings for a single MCP server tool.",
+      "key": "plugins.<name>.mcp_servers.<name>.tools.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "auto",
+        "prompt",
+        "writes",
+        "approve"
+      ],
+      "description": "Approval mode for this tool.",
+      "key": "plugins.<name>.mcp_servers.<name>.tools.<name>.approval_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | prompt | writes | approve"
+    },
+    {
+      "choices": [],
+      "description": "Profile to use from the `profiles` map.",
+      "key": "profile",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Named profiles to facilitate switching between different configurations.",
+      "key": "profiles",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Collection of common configuration options that a user can define as a unit in `config.toml`.",
+      "key": "profiles.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Ordered list of fallback filenames to look for when AGENTS.md is missing.",
+      "key": "project_doc_fallback_filenames",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Maximum number of bytes to include from an AGENTS.md project doc file.",
+      "key": "project_doc_max_bytes",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Markers used to detect the project root when searching parent directories for `.codex` folders. Defaults to [\".git\"] when unset.",
+      "key": "project_root_markers",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "projects",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "projects.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "trusted",
+        "untrusted"
+      ],
+      "description": "Represents the trust level for a project directory. This determines the approval policy and sandbox mode applied.",
+      "key": "projects.<name>.trust_level",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "trusted | untrusted"
+    },
+    {
+      "choices": [],
+      "description": "Experimental / do not use. Realtime websocket session selection. `version` controls v1/v2 and `type` controls conversational/transcription.",
+      "key": "realtime",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "webrtc",
+        "websocket"
+      ],
+      "description": "",
+      "key": "realtime.transport",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "webrtc | websocket"
+    },
+    {
+      "choices": [
+        "conversational",
+        "transcription"
+      ],
+      "description": "",
+      "key": "realtime.type",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "conversational | transcription"
+    },
+    {
+      "choices": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "description": "",
+      "key": "realtime.version",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "v1 | v2 | v3"
+    },
+    {
+      "choices": [
+        "alloy",
+        "arbor",
+        "ash",
+        "ballad",
+        "breeze",
+        "cedar",
+        "coral",
+        "cove",
+        "echo",
+        "ember",
+        "juniper",
+        "maple",
+        "marin",
+        "sage",
+        "shimmer",
+        "sol",
+        "spruce",
+        "vale",
+        "verse"
+      ],
+      "description": "",
+      "key": "realtime.voice",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "alloy | arbor | ash | ballad | breeze | cedar | coral | cove | echo | ember | juniper | maple | marin | sage | shimmer | sol | spruce | vale | verse"
+    },
+    {
+      "choices": [],
+      "description": "Review model override used by the `/review` feature.",
+      "key": "review_model",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "read-only",
+        "workspace-write",
+        "danger-full-access"
+      ],
+      "description": "Sandbox mode to use.",
+      "key": "sandbox_mode",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "read-only | workspace-write | danger-full-access"
+    },
+    {
+      "choices": [],
+      "description": "Sandbox configuration to apply if `sandbox` is `WorkspaceWrite`.",
+      "key": "sandbox_workspace_write",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "sandbox_workspace_write.exclude_slash_tmp",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "sandbox_workspace_write.exclude_tmpdir_env_var",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "sandbox_workspace_write.network_access",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "sandbox_workspace_write.writable_roots",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Optional explicit service tier request id for new turns (for example `default`, `priority`, or `flex`; legacy `fast` also works).",
+      "key": "service_tier",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Policy for building the `env` when spawning a process via shell-like tools.",
+      "key": "shell_environment_policy",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Legacy list of regular expressions to exclude.",
+      "key": "shell_environment_policy.exclude",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "shell_environment_policy.experimental_use_profile",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Pattern actions used by the canonical table representation.\n\nOrdinary config keeps accepting the legacy arrays above during the migration. Requirements will accept only this keyed form, keeping array compatibility isolated so the legacy fields can be deprecated later. Pattern keys merge case-insensitively across config layers, matching how the resulting patterns match environment variable names.",
+      "key": "shell_environment_policy.filters",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "include",
+        "exclude"
+      ],
+      "description": "Assigns a shell environment variable pattern to the include-only or exclude set. Includes do not re-add variables removed by another exclude pattern.",
+      "key": "shell_environment_policy.filters.<name>",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "include | exclude"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "shell_environment_policy.ignore_default_excludes",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Legacy list of regular expressions to include.",
+      "key": "shell_environment_policy.include_only",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [
+        "core",
+        "all",
+        "none"
+      ],
+      "description": "",
+      "key": "shell_environment_policy.inherit",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "core | all | none"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "shell_environment_policy.set",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "shell_environment_policy.set.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "When set to `true`, `AgentReasoningRawContentEvent` events will be shown in the UI/output. Defaults to `false`.",
+      "key": "show_raw_agent_reasoning",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "User-level skill config entries keyed by SKILL.md path.",
+      "key": "skills",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "skills.bundled",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "skills.bundled.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "skills.config",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "skills.config[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "skills.config[].enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Name-based selector.",
+      "key": "skills.config[].name",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Path-based selector.",
+      "key": "skills.config[].path",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Whether turns receive the automatic skills instructions block.",
+      "key": "skills.include_instructions",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Directory where Codex stores the SQLite state DB. Defaults to `$CODEX_SQLITE_HOME` when set. Otherwise uses `$CODEX_HOME`.",
+      "key": "sqlite_home",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Suppress warnings about unstable (under development) features.",
+      "key": "suppress_unstable_features_warning",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Token budget applied when storing tool/function outputs in the context manager.",
+      "key": "tool_output_token_limit",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Additional discoverable tools that can be suggested for installation.",
+      "key": "tool_suggest",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tool_suggest.disabled_tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tool_suggest.disabled_tools[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tool_suggest.disabled_tools[].id",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "connector",
+        "plugin"
+      ],
+      "description": "",
+      "key": "tool_suggest.disabled_tools[].type",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "connector | plugin"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tool_suggest.discoverables",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<table>"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tool_suggest.discoverables[]",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tool_suggest.discoverables[].id",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "connector",
+        "plugin"
+      ],
+      "description": "",
+      "key": "tool_suggest.discoverables[].type",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "connector | plugin"
+    },
+    {
+      "choices": [],
+      "description": "Nested tools section for feature toggles",
+      "key": "tools",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.experimental_request_user_input",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.experimental_request_user_input.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.update_plan",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.update_plan.enabled",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.web_search",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.web_search.allowed_domains",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "",
+      "key": "tools.web_search.context_size",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "low | medium | high"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.web_search.location",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.web_search.location.city",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.web_search.location.country",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.web_search.location.region",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tools.web_search.location.timezone",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Collection of settings that are specific to the TUI.",
+      "key": "tui",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "auto",
+        "always",
+        "never"
+      ],
+      "description": "Controls whether the TUI uses the terminal's alternate screen buffer.\n\n- `auto` (default): Use alternate screen. - `always`: Always use alternate screen. - `never`: Never use alternate screen (inline mode only, preserves scrollback).",
+      "key": "tui.alternate_screen",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | always | never"
+    },
+    {
+      "choices": [],
+      "description": "Enable animations (welcome screen, shimmer effects, spinners). Defaults to `true`.",
+      "key": "tui.animations",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Keybinding overrides for the TUI.\n\nThis supports rebinding selected actions globally and by context. Context bindings take precedence over `global` bindings.",
+      "key": "tui.keymap",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Approval overlay keybindings.",
+      "key": "tui.keymap.approval",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Approve the primary option.",
+      "key": "tui.keymap.approval.approve",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Approve with exec-policy prefix when that option exists.",
+      "key": "tui.keymap.approval.approve_for_prefix",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Approve for session when that option exists.",
+      "key": "tui.keymap.approval.approve_for_session",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Cancel an elicitation request.",
+      "key": "tui.keymap.approval.cancel",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Decline and provide corrective guidance.",
+      "key": "tui.keymap.approval.decline",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Deny without providing follow-up guidance.",
+      "key": "tui.keymap.approval.deny",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Open the full-screen approval details view.",
+      "key": "tui.keymap.approval.open_fullscreen",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Open the thread that requested approval when shown from another thread.",
+      "key": "tui.keymap.approval.open_thread",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Chat context keybindings.",
+      "key": "tui.keymap.chat",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Decrease the active reasoning effort.",
+      "key": "tui.keymap.chat.decrease_reasoning_effort",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Edit the most recently queued message.",
+      "key": "tui.keymap.chat.edit_queued_message",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Increase the active reasoning effort.",
+      "key": "tui.keymap.chat.increase_reasoning_effort",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Interrupt the active turn.",
+      "key": "tui.keymap.chat.interrupt_turn",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Composer context keybindings. These override corresponding `global` actions.",
+      "key": "tui.keymap.composer",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Move to the next match in reverse history search.",
+      "key": "tui.keymap.composer.history_search_next",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Open reverse history search or move to the previous match.",
+      "key": "tui.keymap.composer.history_search_previous",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Queue the current composer draft while a task is running.",
+      "key": "tui.keymap.composer.queue",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Submit the current composer draft.",
+      "key": "tui.keymap.composer.submit",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Toggle the composer shortcut overlay.",
+      "key": "tui.keymap.composer.toggle_shortcuts",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Editor context keybindings for text editing inside text areas.",
+      "key": "tui.keymap.editor",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Delete one grapheme to the left.",
+      "key": "tui.keymap.editor.delete_backward",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Delete the previous word.",
+      "key": "tui.keymap.editor.delete_backward_word",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Delete one grapheme to the right.",
+      "key": "tui.keymap.editor.delete_forward",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Delete the next word.",
+      "key": "tui.keymap.editor.delete_forward_word",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Insert a newline in the editor.",
+      "key": "tui.keymap.editor.insert_newline",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Kill text from cursor to line end.",
+      "key": "tui.keymap.editor.kill_line_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Kill text from cursor to line start.",
+      "key": "tui.keymap.editor.kill_line_start",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Kill the current line.",
+      "key": "tui.keymap.editor.kill_whole_line",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor down one visual line.",
+      "key": "tui.keymap.editor.move_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor left by one grapheme.",
+      "key": "tui.keymap.editor.move_left",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to end of line.",
+      "key": "tui.keymap.editor.move_line_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to beginning of line.",
+      "key": "tui.keymap.editor.move_line_start",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor right by one grapheme.",
+      "key": "tui.keymap.editor.move_right",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor up one visual line.",
+      "key": "tui.keymap.editor.move_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to beginning of previous word.",
+      "key": "tui.keymap.editor.move_word_left",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to end of next word.",
+      "key": "tui.keymap.editor.move_word_right",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Yank the kill buffer.",
+      "key": "tui.keymap.editor.yank",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Global keybindings. These are used when a context does not define an override.",
+      "key": "tui.keymap.global",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Clear the terminal UI.",
+      "key": "tui.keymap.global.clear_terminal",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Copy the last agent response to the clipboard.",
+      "key": "tui.keymap.global.copy",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Open the external editor for the current draft.",
+      "key": "tui.keymap.global.open_external_editor",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Open the transcript overlay.",
+      "key": "tui.keymap.global.open_transcript",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Queue the current composer draft while a task is running.",
+      "key": "tui.keymap.global.queue",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Submit the current composer draft.",
+      "key": "tui.keymap.global.submit",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Toggle Fast mode.",
+      "key": "tui.keymap.global.toggle_fast_mode",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Toggle raw scrollback mode for copy-friendly transcript selection.",
+      "key": "tui.keymap.global.toggle_raw_output",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Toggle the composer shortcut overlay.",
+      "key": "tui.keymap.global.toggle_shortcuts",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Switch between a side conversation and its parent without closing either.",
+      "key": "tui.keymap.global.toggle_side_conversation",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Toggle Vim mode for the composer input.",
+      "key": "tui.keymap.global.toggle_vim_mode",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "List selection context keybindings for popup-style selectable lists.",
+      "key": "tui.keymap.list",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Accept current selection.",
+      "key": "tui.keymap.list.accept",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Cancel and close selection view.",
+      "key": "tui.keymap.list.cancel",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Jump to the last list item.",
+      "key": "tui.keymap.list.jump_bottom",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Jump to the first list item.",
+      "key": "tui.keymap.list.jump_top",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move list selection down.",
+      "key": "tui.keymap.list.move_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move horizontally left in list pickers that support horizontal actions.",
+      "key": "tui.keymap.list.move_left",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move horizontally right in list pickers that support horizontal actions.",
+      "key": "tui.keymap.list.move_right",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move list selection up.",
+      "key": "tui.keymap.list.move_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move list selection down by one page.",
+      "key": "tui.keymap.list.page_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move list selection up by one page.",
+      "key": "tui.keymap.list.page_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Pager context keybindings for transcript and static overlays.",
+      "key": "tui.keymap.pager",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Close the pager overlay.",
+      "key": "tui.keymap.pager.close",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Close the transcript overlay via its dedicated toggle key.",
+      "key": "tui.keymap.pager.close_transcript",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Scroll down by half a page.",
+      "key": "tui.keymap.pager.half_page_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Scroll up by half a page.",
+      "key": "tui.keymap.pager.half_page_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Jump to the end.",
+      "key": "tui.keymap.pager.jump_bottom",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Jump to the beginning.",
+      "key": "tui.keymap.pager.jump_top",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Scroll down by one page.",
+      "key": "tui.keymap.pager.page_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Scroll up by one page.",
+      "key": "tui.keymap.pager.page_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Scroll down by one row.",
+      "key": "tui.keymap.pager.scroll_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Scroll up by one row.",
+      "key": "tui.keymap.pager.scroll_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Vim normal-mode keybindings for modal editing inside text areas.\n\nActions that use uppercase letters (like `A` for append-line-end) should be specified as `shift-a` in config; the runtime matcher handles cross-terminal shift-reporting differences automatically.",
+      "key": "tui.keymap.vim_normal",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Enter insert mode after cursor (`a`).",
+      "key": "tui.keymap.vim_normal.append_after_cursor",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Enter insert mode at end of line (`A`).",
+      "key": "tui.keymap.vim_normal.append_line_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Cancel a pending operator and return to normal mode.",
+      "key": "tui.keymap.vim_normal.cancel_operator",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Change from cursor to end of line and enter insert mode (`C`).",
+      "key": "tui.keymap.vim_normal.change_to_line_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Delete character under cursor (`x`).",
+      "key": "tui.keymap.vim_normal.delete_char",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Delete from cursor to end of line (`D`).",
+      "key": "tui.keymap.vim_normal.delete_to_line_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Enter insert mode at cursor (`i`).",
+      "key": "tui.keymap.vim_normal.enter_insert",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Enter insert mode at first non-blank of line (`I`).",
+      "key": "tui.keymap.vim_normal.insert_line_start",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor down (`j`), or recall newer composer history at history boundaries.",
+      "key": "tui.keymap.vim_normal.move_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor left (`h`).",
+      "key": "tui.keymap.vim_normal.move_left",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to end of line (`$`).",
+      "key": "tui.keymap.vim_normal.move_line_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to start of line (`0`).",
+      "key": "tui.keymap.vim_normal.move_line_start",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor right (`l`).",
+      "key": "tui.keymap.vim_normal.move_right",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor up (`k`), or recall older composer history at history boundaries.",
+      "key": "tui.keymap.vim_normal.move_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to start of previous word (`b`).",
+      "key": "tui.keymap.vim_normal.move_word_backward",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to end of current/next word (`e`).",
+      "key": "tui.keymap.vim_normal.move_word_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Move cursor to start of next word (`w`).",
+      "key": "tui.keymap.vim_normal.move_word_forward",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Open a new line above and enter insert mode (`O`).",
+      "key": "tui.keymap.vim_normal.open_line_above",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Open a new line below and enter insert mode (`o`).",
+      "key": "tui.keymap.vim_normal.open_line_below",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Paste after cursor (`p`).",
+      "key": "tui.keymap.vim_normal.paste_after",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Begin change operator; next keys select a text object.",
+      "key": "tui.keymap.vim_normal.start_change_operator",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Begin delete operator; next key selects motion (`d`).",
+      "key": "tui.keymap.vim_normal.start_delete_operator",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Begin yank operator; next key selects motion (`y`).",
+      "key": "tui.keymap.vim_normal.start_yank_operator",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Delete character under cursor and enter insert mode (`s`).",
+      "key": "tui.keymap.vim_normal.substitute_char",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Yank the entire line (`Y`).",
+      "key": "tui.keymap.vim_normal.yank_line",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Vim operator-pending keybindings for modal editing inside text areas.\n\nThis context is active only while waiting for a motion after `d` or `y`. Repeating the operator key (`dd`, `yy`) targets the entire line. Pressing `Esc` cancels the pending operator and returns to normal mode without modifying text.",
+      "key": "tui.keymap.vim_operator",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Cancel the pending operator and return to normal mode.",
+      "key": "tui.keymap.vim_operator.cancel",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Repeat delete operator to delete the whole line (`dd`).",
+      "key": "tui.keymap.vim_operator.delete_line",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: down one line (`j`).",
+      "key": "tui.keymap.vim_operator.motion_down",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: left (`h`).",
+      "key": "tui.keymap.vim_operator.motion_left",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: to end of line (`$`).",
+      "key": "tui.keymap.vim_operator.motion_line_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: to start of line (`0`).",
+      "key": "tui.keymap.vim_operator.motion_line_start",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: right (`l`).",
+      "key": "tui.keymap.vim_operator.motion_right",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: up one line (`k`).",
+      "key": "tui.keymap.vim_operator.motion_up",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: to start of previous word (`b`).",
+      "key": "tui.keymap.vim_operator.motion_word_backward",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: to end of current/next word (`e`).",
+      "key": "tui.keymap.vim_operator.motion_word_end",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Motion: to start of next word (`w`).",
+      "key": "tui.keymap.vim_operator.motion_word_forward",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Select an around text object after an operator.",
+      "key": "tui.keymap.vim_operator.select_around_text_object",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Select an inner text object after an operator.",
+      "key": "tui.keymap.vim_operator.select_inner_text_object",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Repeat yank operator to yank the whole line (`yy`).",
+      "key": "tui.keymap.vim_operator.yank_line",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Vim text-object keybindings for modal editing inside text areas.",
+      "key": "tui.keymap.vim_text_object",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "Text object: backticks.",
+      "key": "tui.keymap.vim_text_object.backtick",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Text object: whitespace-delimited WORD.",
+      "key": "tui.keymap.vim_text_object.big_word",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Text object: braces.",
+      "key": "tui.keymap.vim_text_object.braces",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Text object: brackets.",
+      "key": "tui.keymap.vim_text_object.brackets",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Cancel the pending text-object command.",
+      "key": "tui.keymap.vim_text_object.cancel",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Text object: double quotes.",
+      "key": "tui.keymap.vim_text_object.double_quote",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Text object: parentheses.",
+      "key": "tui.keymap.vim_text_object.parentheses",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Text object: single quotes.",
+      "key": "tui.keymap.vim_text_object.single_quote",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Text object: word.",
+      "key": "tui.keymap.vim_text_object.word",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Startup tooltip availability NUX state persisted by the TUI.",
+      "key": "tui.model_availability_nux",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [],
+      "description": "",
+      "key": "tui.model_availability_nux.<name>",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [
+        "unfocused",
+        "always"
+      ],
+      "description": "Controls whether TUI notifications are delivered only when the terminal is unfocused or regardless of focus. Defaults to `unfocused`.",
+      "key": "tui.notification_condition",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "unfocused | always"
+    },
+    {
+      "choices": [
+        "auto",
+        "osc9",
+        "bel"
+      ],
+      "description": "Notification method to use for terminal notifications. Defaults to `auto`.",
+      "key": "tui.notification_method",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "auto | osc9 | bel"
+    },
+    {
+      "choices": [],
+      "description": "Enable desktop notifications from the TUI. Defaults to `true`.",
+      "key": "tui.notifications",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "boolean | array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Pet id to preselect in the terminal pet picker.\n\nCustom pet ids resolve against CODEX_HOME/pets/<pet-id>/pet.json.",
+      "key": "tui.pet",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [
+        "composer",
+        "screen-bottom"
+      ],
+      "description": "Where the terminal pet should anchor vertically.\n\nDefaults to `composer`, which follows the current TUI composer viewport.",
+      "key": "tui.pet_anchor",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "composer | screen-bottom"
+    },
+    {
+      "choices": [],
+      "description": "Start the TUI in raw scrollback mode for copy-friendly transcript output. Defaults to `false`.",
+      "key": "tui.raw_output_mode",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [
+        "current",
+        "session"
+      ],
+      "description": "Working directory to use when resuming or forking a session. When unset, prompt if the current and session directories differ.",
+      "key": "tui.resume_cwd",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "current | session"
+    },
+    {
+      "choices": [
+        "comfortable",
+        "dense"
+      ],
+      "description": "Preferred layout for resume/fork session picker results.",
+      "key": "tui.session_picker_view",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "comfortable | dense"
+    },
+    {
+      "choices": [],
+      "description": "Show startup tooltips in the TUI welcome screen. Defaults to `true`.",
+      "key": "tui.show_tooltips",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Ordered list of status line item identifiers.\n\nWhen set, the TUI renders the selected items as the status line. When unset, the TUI defaults to: `model-with-reasoning` and `current-dir`.",
+      "key": "tui.status_line",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Color status line items with colors derived from the active syntax theme. Defaults to `true`.",
+      "key": "tui.status_line_use_colors",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Trim terminal resize-reflow replay to the most recent rendered terminal rows when the transcript exceeds this cap. Omit to use Codex's terminal-specific default. Set to `0` to keep all rendered rows.",
+      "key": "tui.terminal_resize_reflow_max_rows",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "integer"
+    },
+    {
+      "choices": [],
+      "description": "Ordered list of terminal title item identifiers.\n\nWhen set, the TUI renders the selected items into the terminal window/tab title. When unset, the TUI defaults to: `activity` and `project`. The `activity` item spins while working and shows an action-required message when blocked on the user.",
+      "key": "tui.terminal_title",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "array<string>"
+    },
+    {
+      "choices": [],
+      "description": "Syntax highlighting theme name (kebab-case).\n\nWhen set, overrides automatic light/dark theme detection. Use `/theme` in the TUI or see `$CODEX_HOME/themes` for custom themes.",
+      "key": "tui.theme",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "string"
+    },
+    {
+      "choices": [],
+      "description": "Start the composer in Vim mode (`Normal`) by default. Defaults to `false`.",
+      "key": "tui.vim_mode_default",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [
+        "disabled",
+        "cached",
+        "indexed",
+        "live"
+      ],
+      "description": "Controls the web search tool mode: disabled, cached, indexed, or live.",
+      "key": "web_search",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "disabled | cached | indexed | live"
+    },
+    {
+      "choices": [],
+      "description": "Windows-specific configuration.",
+      "key": "windows",
+      "kind": "readonly",
+      "stage": null,
+      "value_type": "table"
+    },
+    {
+      "choices": [
+        "elevated",
+        "unelevated"
+      ],
+      "description": "",
+      "key": "windows.sandbox",
+      "kind": "enum",
+      "stage": null,
+      "value_type": "elevated | unelevated"
+    },
+    {
+      "choices": [],
+      "description": "Defaults to `true`. Set to `false` to launch the final sandboxed child process on `Winsta0\\\\Default` instead of a private desktop.",
+      "key": "windows.sandbox_private_desktop",
+      "kind": "boolean",
+      "stage": null,
+      "value_type": "boolean"
+    },
+    {
+      "choices": [],
+      "description": "Codex feature flag (under development).",
+      "key": "features.artifact",
+      "kind": "boolean",
+      "stage": "under development",
+      "value_type": "boolean"
+    }
+  ],
+  "source": "https://learn.chatgpt.com/docs/config-schema.json",
+  "updated_at": "2026-07-29T07:57:02+00:00"
+}
