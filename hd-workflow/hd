@@ -152,7 +152,7 @@ find_workspace_id_by_cwd() {
   local data="$1" cwd="$2"
   printf '%s\n' "$data" | jq -r --arg cwd "$cwd" '
     .result.workspaces
-    | map(select((.cwd // "") == $cwd))
+    | map(select((.worktree.checkout_path // .cwd) == $cwd))
     | .[0].workspace_id // empty
   '
 }
@@ -606,6 +606,7 @@ close_workspace() {
 
 remove_worktree() {
   local target="${1:-}" worktrees primary selected branch path ws_json workspace_id count choice candidates
+  local removal_status=0
   git_root >/dev/null || die "Not inside a Git repository"
   worktrees="$(git_worktrees_json)"
   primary="$(primary_worktree_path "$worktrees")"
@@ -645,12 +646,20 @@ remove_worktree() {
   log "Path:     $path"
   if [[ -n "$workspace_id" ]]; then
     log "Via Herdr workspace: $workspace_id"
-    herdr_json "worktree.remove" worktree remove --workspace "$workspace_id" >/dev/null \
-      || exit 1
+    herdr_json "worktree.remove" worktree remove --workspace "$workspace_id" >/dev/null || removal_status=$?
   else
     log "No open Herdr workspace; removing with Git"
-    git worktree remove "$path"
+    git worktree remove "$path" || removal_status=$?
   fi
+
+  if [[ -e "$path" || -L "$path" ]]; then
+    worktrees="$(cd "$primary" && git_worktrees_json)"
+    if ! printf '%s\n' "$worktrees" | jq -e --arg path "$path" 'any(.[]; .path == $path)' >/dev/null; then
+      die "Worktree checkout still exists at $path, but Git no longer lists it"
+    fi
+    (( removal_status != 0 )) || die "Worktree checkout still exists at $path"
+  fi
+  (( removal_status == 0 )) || return "$removal_status"
   log "Removed worktree. Branch was NOT deleted: $branch"
 }
 

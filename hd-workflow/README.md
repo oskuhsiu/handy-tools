@@ -330,6 +330,8 @@ hd rm feature/login
 
 `hd rm` removes the linked checkout but never deletes the Git branch. It does not use `--force`; Git remains the final safety check for modified or untracked files.
 
+If checkout files remain after Git removes the worktree registration, `hd rm` reports the remaining path and exits with an error. `hd list` shows worktrees that are still registered with Git.
+
 ## Herdr layout API
 
 `hd` uses `layout.export` to save layouts and `layout.apply` to bootstrap panes.
