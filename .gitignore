@@ -1,1 +1,3 @@
 .DS_Store
+/figma-plugin+skill/figma-plugin/dist/
+/figma-plugin+skill/figma-plugin/node_modules/

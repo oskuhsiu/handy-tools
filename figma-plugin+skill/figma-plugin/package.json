@@ -1,0 +1,17 @@
+{
+  "name": "figma-to-android-exporter",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vite build --mode plugin && vite build",
+    "watch": "vite build --mode plugin --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../tests/test_plugin_export.cjs"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.98.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0",
+    "vite-plugin-singlefile": "^2.0.0"
+  }
+}

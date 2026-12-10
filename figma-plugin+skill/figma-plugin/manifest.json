@@ -1,0 +1,15 @@
+{
+  "name": "Figma to Android Exporter",
+  "id": "figma-to-android-exporter",
+  "api": "1.0.0",
+  "main": "dist/plugin.js",
+  "ui": "dist/src/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "menu": [
+    {
+      "name": "Export Selected Frame",
+      "command": "export-frames"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "prompt": "Work in /tmp/darwin-fta-1/ (mkdir + cd there). IMPORTANT: do NOT run from inside the figma-skill repo — the skill has a guard that refuses. Convert /Users/apple/Projects/claudeCodeSkills/figma-skill/test_daat/mybody.json to Android ConstraintLayout XML, placing outputs under output/{frame_name}/. An Android device with serial 8176dacc is connected; use its real dp width for conversion if possible, otherwise fall back to 360dp. Report: (a) chosen base width in dp, (b) resolved frame name, (c) count of generated layout XML files, (d) count of drawable PNG files.",
+    "expected": "/tmp/darwin-fta-1/output/{frame}/ contains layout/*.xml, drawable-export/*.png, figma_data.json, image_manifest.json. base_width (dp), frame_name, xml_count, png_count all printed."
+  },
+  {
+    "id": 2,
+    "prompt": "Work in /tmp/darwin-fta-2/ (mkdir + cd there). Do NOT run from inside the figma-skill repo. Convert /Users/apple/Projects/claudeCodeSkills/figma-skill/test_daat/detail.json with base width 360dp. Run the full pipeline: import plugin data, convert to Android XML, render preview.png. Report: (a) count of nodes CLASSIFIED as TEXT (after the skill's figma_utils classifier — not raw JSON type), (b) count of nodes classified as image_group, (c) preview canvas dimensions (width × height in pixels).",
+    "expected": "/tmp/darwin-fta-2/output/{frame}/preview.png exists. TEXT and image_group counts derived from classifier output (cleaned figma_data.json). Preview WxH reported."
+  }
+]

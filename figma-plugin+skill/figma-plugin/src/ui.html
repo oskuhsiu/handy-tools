@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      margin: 0;
+      padding: 16px;
+      background: #1e1e1e;
+      color: #e0e0e0;
+    }
+    #status {
+      margin-bottom: 12px;
+      line-height: 1.5;
+      min-height: 40px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    .btn-primary {
+      background: #0d99ff;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #0b87e0;
+    }
+    .btn-secondary {
+      background: #333;
+      color: #e0e0e0;
+      border: 1px solid #555;
+    }
+    .btn-secondary:hover {
+      background: #444;
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    #actions {
+      display: none;
+    }
+    .size-info {
+      font-size: 11px;
+      color: #888;
+      margin-top: 8px;
+    }
+    .scale-row {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scale-row label {
+      font-size: 12px;
+      color: #aaa;
+    }
+    .scale-row select {
+      background: #333;
+      color: #e0e0e0;
+      border: 1px solid #555;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="scale-row">
+    <label for="scale-select">Export scale:</label>
+    <select id="scale-select">
+      <option value="1">1x</option>
+      <option value="2" selected>2x</option>
+      <option value="3">3x</option>
+      <option value="4">4x</option>
+    </select>
+    <button id="start-btn" class="btn btn-primary">Export</button>
+  </div>
+  <div id="status">Select scale and click Export.</div>
+  <button id="error-log-btn" class="btn btn-secondary" style="display: none">Save error log</button>
+  <div id="actions">
+    <button id="download-btn" class="btn btn-primary">Save JSON</button>
+    <button id="copy-btn" class="btn btn-secondary">Copy to Clipboard</button>
+    <div class="size-info" id="size-info"></div>
+  </div>
+  <script type="module" src="./ui.ts"></script>
+</body>
+</html>
