@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://figma-to-android.local/schema/export-v1.schema.json",
+  "title": "Figma to Android export v1",
+  "description": "Versioned producer contract. Unversioned payloads remain legacy version 0; consumers must reject unknown explicit versions. Single frame exports preserve nodes/_exportedImages/_frameScreenshot. Batch frames contain full single-frame payloads.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/frame"
+    },
+    {
+      "type": "object",
+      "required": [
+        "_exportBatch",
+        "frames"
+      ],
+      "properties": {
+        "_exportBatch": {
+          "type": "object",
+          "required": [
+            "schemaVersion",
+            "exporterVersion"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "exporterVersion": {
+              "type": "string"
+            }
+          }
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        },
+        "_exportOptions": {
+          "type": "object",
+          "required": [
+            "rasterizeMissingFonts"
+          ],
+          "properties": {
+            "rasterizeMissingFonts": {
+              "type": "boolean",
+              "description": "Opt-in, false by default and when absent. When explicitly true, nonempty text reported by Figma as missing fonts uses required raster assets while retaining text semantics. Native text remains the default and accepts explicit font maps; the plugin never selects replacement fonts.",
+              "default": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      }
+    },
+    "textStyle": {
+      "type": "object",
+      "required": [
+        "fontFamily",
+        "fontStyle",
+        "fontWeight",
+        "fontSize",
+        "letterSpacing",
+        "lineHeightPx",
+        "letterSpacingRaw",
+        "lineHeightRaw"
+      ],
+      "properties": {
+        "fontStyle": {
+          "type": "string"
+        },
+        "fontWeight": {
+          "type": "number"
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "letterSpacing": {
+          "type": "number"
+        },
+        "lineHeightPx": {
+          "type": "number"
+        },
+        "letterSpacingRaw": {
+          "type": "object"
+        },
+        "lineHeightRaw": {
+          "type": "object"
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "visible",
+        "localSize",
+        "absoluteTransform",
+        "absoluteBoundingBox"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "absoluteTransform": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "absoluteBoundingBox": {
+          "$ref": "#/$defs/rect"
+        },
+        "absoluteRenderBounds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "localSize": {
+          "type": "object",
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          }
+        },
+        "style": {
+          "$ref": "#/$defs/textStyle"
+        },
+        "textRuns": {
+          "type": "array",
+          "description": "Contiguous styled text ranges. start/end are UTF-16 code-unit offsets; an empty string has no runs.",
+          "items": {
+            "type": "object",
+            "required": [
+              "start",
+              "end",
+              "characters",
+              "style",
+              "fills"
+            ],
+            "properties": {
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "characters": {
+                "type": "string"
+              },
+              "style": {
+                "$ref": "#/$defs/textStyle"
+              },
+              "fills": {
+                "type": "array"
+              }
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "minWidth": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Source Auto Layout size limit. Null is preserved when unset."
+        },
+        "maxWidth": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Source Auto Layout size limit. Null is preserved when unset."
+        },
+        "minHeight": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Source Auto Layout size limit. Null is preserved when unset."
+        },
+        "maxHeight": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Source Auto Layout size limit. Null is preserved when unset."
+        },
+        "componentId": {
+          "type": "string"
+        },
+        "componentKey": {
+          "type": "string"
+        },
+        "componentProperties": {
+          "type": "object"
+        },
+        "variantProperties": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "componentMetadataWarning": {
+          "type": "string",
+          "description": "Nonfatal async component lookup failure; explicit nodeId/name mappings remain available."
+        },
+        "hasMissingFont": {
+          "type": "boolean",
+          "description": "Raw Figma hasMissingFont flag. Only an explicit true value can trigger the missing-font raster option."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "TEXT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "characters",
+              "textAutoResize",
+              "textRuns",
+              "style"
+            ]
+          }
+        }
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "exporterVersion",
+        "capabilities",
+        "nodes",
+        "_exportedImages",
+        "_assetManifest",
+        "_exportPlan"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "exporterVersion": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nodes": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "document"
+            ],
+            "properties": {
+              "document": {
+                "$ref": "#/$defs/node"
+              }
+            }
+          }
+        },
+        "_exportedImages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "_frameScreenshot": {
+          "type": "string"
+        },
+        "_exportWarnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "_assetManifest": {
+          "type": "object",
+          "description": "Keys are source node IDs, matching _exportedImages. width/height are actual PNG pixel dimensions from IHDR; logical/render bounds use absolute Figma coordinates.",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "drawableName",
+              "width",
+              "height",
+              "exportScale",
+              "logicalBounds",
+              "renderBounds"
+            ],
+            "properties": {
+              "drawableName": {
+                "type": "string",
+                "pattern": "^img_[a-z0-9_]+$"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "exportScale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "logicalBounds": {
+                "$ref": "#/$defs/rect"
+              },
+              "renderBounds": {
+                "$ref": "#/$defs/rect"
+              }
+            }
+          }
+        },
+        "_exportPlan": {
+          "type": "object",
+          "description": "The versioned render plan takes precedence over legacy inferred classification. Native text retains complete characters and runs; unsupported styles remain editable with explicit approximation diagnostics. Only explicit missing-font opt-in or unsupported geometry rasterizes text. assetRef is a node ID key in _assetManifest and _exportedImages.",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "classification",
+              "renderMode"
+            ],
+            "properties": {
+              "classification": {
+                "enum": [
+                  "text",
+                  "image",
+                  "image_group",
+                  "background",
+                  "container",
+                  "skip"
+                ]
+              },
+              "renderMode": {
+                "enum": [
+                  "native",
+                  "raster",
+                  "skip"
+                ]
+              },
+              "assetRef": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "semanticLabel": {
+                "type": "string"
+              },
+              "reasonCode": {
+                "type": "string",
+                "description": "Optional stable decision category. text-style-approximation marks native style approximation; missing-font marks explicit static text; unsupported-affine marks geometry raster fallback; unsupported-container-style marks other container fallback."
+              },
+              "decisionSource": {
+                "type": "string",
+                "description": "Optional decision provenance: automatic-style-approximation, explicit-static-option, automatic-geometry-fallback, or automatic-container-fallback. Consumers must not reinterpret an explicit static choice as native text."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "renderMode": {
+                      "const": "raster"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "assetRef"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "_exportOptions": {
+          "type": "object",
+          "required": [
+            "rasterizeMissingFonts"
+          ],
+          "properties": {
+            "rasterizeMissingFonts": {
+              "type": "boolean",
+              "description": "Opt-in, false by default and when absent. When explicitly true, nonempty text reported by Figma as missing fonts uses required raster assets while retaining text semantics. Native text remains the default and accepts explicit font maps; the plugin never selects replacement fonts.",
+              "default": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

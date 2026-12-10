@@ -45,9 +45,21 @@
       opacity: 0.4;
       cursor: not-allowed;
     }
+    #frame-select { width: 100%; height: 160px; background: #282828; color: #e0e0e0;
+      border: 1px solid #555; border-radius: 4px; margin: 6px 0 8px; padding: 4px; }
+    #frame-select option { padding: 4px; }
+    #frame-info, #warnings { font-size: 11px; line-height: 1.5; margin-bottom: 10px; }
+    #warnings { color: #e9bf75; white-space: pre-line; max-height: 72px; overflow: auto; }
+    .frame-heading { display: flex; justify-content: space-between; align-items: center; }
+    #refresh-btn { margin: 0; padding: 4px 10px; }
+    .font-option { font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
+    .font-option p { font-size: 11px; color: #aaa; margin: 4px 0; }
     #actions {
       display: none;
     }
+    #export-warning-details { margin-top: 8px; color: #e9bf75; }
+    #export-warning-details summary { cursor: pointer; }
+    #export-warnings { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 96px; overflow: auto; }
     .size-info {
       font-size: 11px;
       color: #888;
@@ -74,6 +86,16 @@
   </style>
 </head>
 <body>
+  <div class="frame-heading"><label for="frame-select">Frames on this page</label>
+    <button id="refresh-btn" class="btn btn-secondary">Refresh</button></div>
+  <select id="frame-select" multiple aria-label="Frames to export"></select>
+  <div id="frame-info">Reading frames…</div>
+  <div id="warnings" role="status"></div>
+  <div class="font-option">
+    <label><input id="missing-fonts-checkbox" type="checkbox"> Use images for text with missing fonts</label>
+    <p>Optional: preserves the current Figma appearance by turning this text into images that will not resize with Android font settings. Leave unchecked to keep editable native text with Android font fallback. An optional font map can improve appearance; matching fonts are not required. The plugin does not choose substitute fonts.</p>
+    <div id="missing-fonts-info" role="status"></div>
+  </div>
   <div class="scale-row">
     <label for="scale-select">Export scale:</label>
     <select id="scale-select">
@@ -84,12 +106,16 @@
     </select>
     <button id="start-btn" class="btn btn-primary">Export</button>
   </div>
-  <div id="status">Select scale and click Export.</div>
+  <div id="status">Choose frames, select a scale, and click Export.</div>
   <button id="error-log-btn" class="btn btn-secondary" style="display: none">Save error log</button>
   <div id="actions">
     <button id="download-btn" class="btn btn-primary">Save JSON</button>
     <button id="copy-btn" class="btn btn-secondary">Copy to Clipboard</button>
     <div class="size-info" id="size-info"></div>
+    <details id="export-warning-details" hidden>
+      <summary>Warning details</summary>
+      <div id="export-warnings"></div>
+    </details>
   </div>
   <script type="module" src="./ui.ts"></script>
 </body>

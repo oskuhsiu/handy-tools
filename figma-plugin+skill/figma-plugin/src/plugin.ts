@@ -14,6 +14,8 @@ const CONTAINER_TYPES = new Set([
 
 const MAX_DRAWABLE_NAME_LEN = 40;
 const IMAGE_EXPORT_CONCURRENCY = 5;
+const EXPORTER_VERSION = '1.1.0';
+const CAPABILITIES = ['local-geometry', 'text-runs-utf16', 'auto-layout', 'asset-manifest', 'export-plan', 'frame-batch', 'component-metadata', 'native-text-style-approximation'];
 
 // --- Utility functions ---
 
@@ -56,18 +58,28 @@ const FONT_WEIGHT_ENTRIES: [string, number][] = [
 
 function parseFontWeight(fontName: FontName): number {
   const style = fontName.style.toLowerCase().replace(/[^a-z]/g, '');
-  for (const [key, weight] of FONT_WEIGHT_ENTRIES) {
+  for (const [key, weight] of [...FONT_WEIGHT_ENTRIES].sort((a, b) => b[0].length - a[0].length)) {
     if (style.includes(key)) return weight;
   }
   return 400;
 }
 
-function getTextProperties(node: TextNode) {
-  // Styled segments provide concrete values without casting range results that
-  // may still be figma.mixed. Empty text has no character range to query.
-  const first = node.characters.length > 0
-    ? node.getStyledTextSegments(['fontName', 'fontSize', 'letterSpacing', 'lineHeight', 'fills'], 0, 1)[0]
-    : undefined;
+const TEXT_SEGMENT_FIELDS = [
+  'fontName', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'fills',
+  'textDecoration', 'textDecorationStyle', 'textDecorationOffset', 'textDecorationThickness',
+  'textDecorationColor', 'textDecorationSkipInk', 'textStyleOverrides',
+  'textCase', 'textStyleId', 'fillStyleId', 'paragraphIndent',
+  'paragraphSpacing', 'listOptions', 'listSpacing', 'indentation', 'hyperlink',
+  'openTypeFeatures', 'boundVariables',
+] as const;
+
+function getTextSegments(node: TextNode) {
+  return node.characters.length
+    ? node.getStyledTextSegments([...TEXT_SEGMENT_FIELDS], 0, node.characters.length)
+    : [];
+}
+
+function getTextProperties(node: TextNode, first?: Partial<StyledTextSegment>) {
   const fontName = first?.fontName ?? (node.fontName === figma.mixed ? undefined : node.fontName);
   return {
     fontName: {
@@ -79,6 +91,62 @@ function getTextProperties(node: TextNode) {
     lineHeight: first?.lineHeight ?? (node.lineHeight === figma.mixed ? { unit: 'AUTO' } : node.lineHeight),
     fills: first?.fills ?? (node.fills === figma.mixed ? [] : node.fills),
   };
+}
+
+function textStyle(node: TextNode, properties: ReturnType<typeof getTextProperties>, raw?: Partial<StyledTextSegment>) {
+  const {fontName, fontSize, letterSpacing, lineHeight} = properties;
+  const {characters: _characters, start: _start, end: _end, fills: _fills, ...rawStyle} = raw || {} as any;
+  return {
+    ...rawStyle,
+    fontFamily: fontName.family,
+    fontStyle: fontName.style,
+    fontPostScriptName: `${fontName.family}-${fontName.style.replace(/\s+/g, '')}`,
+    fontWeight: raw?.fontWeight ?? parseFontWeight(fontName),
+    fontSize,
+    textAlignHorizontal: node.textAlignHorizontal,
+    textAlignVertical: node.textAlignVertical,
+    letterSpacing: letterSpacing.unit === 'PERCENT' ? letterSpacing.value / 100 * fontSize : letterSpacing.value,
+    letterSpacingRaw: letterSpacing,
+    lineHeightRaw: lineHeight,
+    lineHeightPx: lineHeight.unit === 'AUTO' ? fontSize * 1.2
+      : lineHeight.unit === 'PERCENT' ? fontSize * lineHeight.value / 100 : lineHeight.value,
+    lineHeightUnit: lineHeight.unit === 'AUTO' ? 'INTRINSIC_%'
+      : lineHeight.unit === 'PERCENT' ? 'FONT_SIZE_%' : 'PIXELS',
+  };
+}
+
+// Native resources support shared typography with bold/italic/color spans.
+// Every other rendering decision is explicit in the plan, never a first-run flatten.
+function unsupportedTextRuns(runs: {style: Record<string, any>; fills: readonly any[]}[]): string | undefined {
+  if (!runs.length) return undefined;
+  const first = runs[0].style;
+  for (const run of runs) {
+    const style = run.style;
+    if (style.fontFamily !== first.fontFamily) return 'unsupported-text-runs: mixed-font-family';
+    if (style.fontSize !== first.fontSize) return 'unsupported-text-runs: mixed-font-size';
+    for (const key of ['letterSpacingRaw', 'lineHeightRaw']) {
+      if (JSON.stringify(style[key]) !== JSON.stringify(first[key])) {
+        return `unsupported-text-runs: mixed-${key === 'letterSpacingRaw' ? 'letter-spacing' : 'line-height'}`;
+      }
+    }
+    if (style.fontWeight !== first.fontWeight && ![400, 700].includes(style.fontWeight)) {
+      return 'unsupported-text-runs: mixed-font-weight';
+    }
+    if (style.textDecoration && style.textDecoration !== 'NONE') return 'unsupported-text-style: text-decoration';
+    if (style.textCase && style.textCase !== 'ORIGINAL') return 'unsupported-text-style: text-case';
+    if (style.listOptions && style.listOptions.type !== 'NONE') return 'unsupported-text-style: list';
+    if (['paragraphIndent', 'paragraphSpacing', 'indentation', 'listSpacing'].some(key => style[key])) {
+      return 'unsupported-text-style: paragraph-spacing-or-indent';
+    }
+    if (style.openTypeFeatures && Object.keys(style.openTypeFeatures).length) return 'unsupported-text-style: open-type-features';
+    const fills = run.fills.filter(fill => fill.visible !== false);
+    if (fills.length !== 1 || fills[0].type !== 'SOLID' || (fills[0].opacity ?? 1) !== 1) {
+      return 'unsupported-text-style: fill';
+    }
+  }
+  if (runs.some(run => run.style.fontWeight !== first.fontWeight)
+    && ![400, 700].includes(first.fontWeight)) return 'unsupported-text-runs: mixed-font-weight';
+  return undefined;
 }
 
 interface ExportDiagnostics {
@@ -169,6 +237,39 @@ function classifyNode(node: SceneNode): Classification {
   return 'skip';
 }
 
+// Version 1 keeps authored H/V flow structure available to the consumer's flow planner.
+// The legacy classifier remains unchanged for unversioned exports and parity checks.
+function classifyNodeForExport(node: SceneNode, containsFlow: boolean): Classification {
+  if (node.visible && containsFlow && CONTAINER_TYPES.has(node.type)) return 'container';
+  return classifyNode(node);
+}
+
+function flowContainerIds(root: {id: string; visible?: boolean; layoutMode?: string; children?: readonly any[]}): Set<string> {
+  const ids = new Set<string>();
+  function visit(node: {id: string; visible?: boolean; layoutMode?: string; children?: readonly any[]}): boolean {
+    if (node.visible === false) return false;
+    const childFlow = (node.children || []).map(visit).some(Boolean);
+    // Serialized nodes already guarded metadata getters. Preflight may inspect host nodes.
+    let ownFlow = false;
+    try { ownFlow = node.layoutMode === 'HORIZONTAL' || node.layoutMode === 'VERTICAL'; } catch { /* Export records the failed metadata getter. */ }
+    if (ownFlow || childFlow) ids.add(node.id);
+    return ownFlow || childFlow;
+  }
+  visit(root);
+  return ids;
+}
+
+function unsupportedFlowContainerStyle(node: SceneNode, serialized: SerializedNode, root: SceneNode): string | undefined {
+  const affine = unsupportedTextTransform(node, root);
+  if (affine) return affine;
+  if (getVisibleFills(node).some(fill => fill.type === 'IMAGE')) return 'unsupported-flow-container-style: image-fill';
+  if (serialized.isMask) return 'unsupported-flow-container-style: mask';
+  if (serialized.blendMode && !['NORMAL', 'PASS_THROUGH'].includes(serialized.blendMode)) {
+    return 'unsupported-flow-container-style: blend-mode';
+  }
+  return undefined;
+}
+
 // --- Shallow clone helpers (avoid JSON.parse/stringify on hot path) ---
 
 function shallowClonePaint(paint: Paint): object {
@@ -187,7 +288,7 @@ function shallowClonePaint(paint: Paint): object {
       x: (d * (x - tx) - b * (y - ty)) / determinant,
       y: (-c * (x - tx) + a * (y - ty)) / determinant,
     }));
-    delete clone.gradientTransform;
+    // Retain the original transform alongside REST-compatible handles.
   }
   // Clone nested color/stops objects (shallow is sufficient for these flat structures)
   if (clone.color) clone.color = { ...clone.color };
@@ -219,37 +320,12 @@ interface SerializedNode {
   name: string;
   type: string;
   visible: boolean;
-  opacity?: number;
-  blendMode?: string;
-  absoluteBoundingBox: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-  absoluteRenderBounds?: { x: number; y: number; width: number; height: number } | null;
-  fills?: object[];
-  strokes?: object[];
-  strokeWeight?: number;
-  strokeAlign?: string;
-  cornerRadius?: number;
-  rectangleCornerRadii?: number[];
-  effects?: object[];
-  clipsContent?: boolean;
-  layoutMode?: string;
-  characters?: string;
-  style?: {
-    fontFamily: string;
-    fontPostScriptName: string;
-    fontWeight: number;
-    fontSize: number;
-    textAlignHorizontal: string;
-    textAlignVertical: string;
-    letterSpacing: number;
-    lineHeightPx: number;
-    lineHeightUnit: string;
-  };
+  absoluteBoundingBox: Rect;
+  localSize: {width: number; height: number};
+  absoluteTransform: Transform;
+  absoluteRenderBounds?: Rect | null;
   children?: SerializedNode[];
+  [key: string]: any;
 }
 
 interface ExportEntry {
@@ -296,6 +372,21 @@ function computeBoundingBox(node: SceneNode): { x: number; y: number; width: num
   return { x: tx, y: ty, width: node.width, height: node.height };
 }
 
+function copyOptionalMetadata(node: SceneNode, result: SerializedNode, key: string, target = key) {
+  try {
+    if (!(key in node)) return;
+    const value = (node as any)[key];
+    if (value === figma.mixed || value === undefined) return;
+    if (target === 'componentKey' && typeof value !== 'string') return;
+    result[target] = value;
+  } catch (error) {
+    // Component-set errors can make otherwise valid instance metadata getters throw.
+    // Preserve geometry and assets, and keep the exact failed property on the node.
+    const warning = `Metadata unavailable for ${result.type} ${JSON.stringify(result.name)} (${result.id}), property ${key}: ${String(error)}`;
+    (result.exportMetadataWarnings ||= []).push(warning);
+  }
+}
+
 // Single-pass: serialize node tree, count nodes, and collect image export entries
 function serializeAndCollect(
   node: SceneNode,
@@ -310,6 +401,8 @@ function serializeAndCollect(
     type: node.type,
     visible: node.visible,
     absoluteBoundingBox: computeBoundingBox(node),
+    localSize: {width: node.width, height: node.height},
+    absoluteTransform: node.absoluteTransform.map(row => [...row]) as Transform,
   };
 
   // Rendered bounds (stroke/effect-aware) — matches exportAsync output size.
@@ -322,7 +415,22 @@ function serializeAndCollect(
   }
 
   let count = 1;
-  const textProperties = node.type === 'TEXT' ? getTextProperties(node) : undefined;
+  const segments = node.type === 'TEXT' ? getTextSegments(node) : [];
+  const textProperties = node.type === 'TEXT' ? getTextProperties(node, segments[0]) : undefined;
+  // Preserve synchronous metadata; resolve instance component identity separately.
+  for (const key of ['layoutSizingHorizontal', 'layoutSizingVertical', 'primaryAxisSizingMode',
+    'counterAxisSizingMode', 'primaryAxisAlignItems', 'counterAxisAlignItems', 'counterAxisAlignContent',
+    'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'itemSpacing', 'counterAxisSpacing',
+    'layoutGrow', 'layoutAlign', 'layoutPositioning', 'layoutWrap', 'boundVariables',
+    'minWidth', 'maxWidth', 'minHeight', 'maxHeight',
+    'componentId', 'componentKey', 'componentProperties', 'componentPropertyDefinitions', 'componentPropertyReferences', 'variantProperties',
+    'isMask', 'maskType']) {
+    copyOptionalMetadata(node, result, key);
+  }
+
+  if (node.type === 'COMPONENT' || node.type === 'COMPONENT_SET') {
+    copyOptionalMetadata(node, result, 'key', 'componentKey');
+  }
 
   // Opacity
   if ('opacity' in node) {
@@ -400,39 +508,16 @@ function serializeAndCollect(
     const textNode = node as TextNode;
     result.characters = textNode.characters;
 
-    const { fontSize, fontName, letterSpacing, lineHeight } = textProperties!;
-
-    const textAlignH = textNode.textAlignHorizontal;
-    const textAlignV = textNode.textAlignVertical;
-
-    const letterSpacingValue = letterSpacing.unit === 'PIXELS'
-      ? letterSpacing.value
-      : (letterSpacing.unit === 'PERCENT' ? letterSpacing.value / 100 * fontSize : 0);
-
-    let lineHeightPx: number;
-    let lineHeightUnit: string;
-    if (lineHeight.unit === 'PIXELS') {
-      lineHeightPx = lineHeight.value;
-      lineHeightUnit = 'PIXELS';
-    } else if (lineHeight.unit === 'PERCENT') {
-      lineHeightPx = fontSize * lineHeight.value / 100;
-      lineHeightUnit = 'FONT_SIZE_%';
-    } else {
-      lineHeightPx = fontSize * 1.2;
-      lineHeightUnit = 'INTRINSIC_%';
-    }
-
-    result.style = {
-      fontFamily: fontName.family,
-      fontPostScriptName: `${fontName.family}-${fontName.style.replace(/\s+/g, '')}`,
-      fontWeight: parseFontWeight(fontName),
-      fontSize,
-      textAlignHorizontal: textAlignH,
-      textAlignVertical: textAlignV,
-      letterSpacing: letterSpacingValue,
-      lineHeightPx,
-      lineHeightUnit,
-    };
+    result.textAutoResize = textNode.textAutoResize;
+    result.hasMissingFont = textNode.hasMissingFont;
+    result.style = textStyle(textNode, textProperties!, segments[0]);
+    result.textRuns = segments.map(segment => ({
+      start: segment.start,
+      end: segment.end,
+      characters: segment.characters,
+      style: textStyle(textNode, getTextProperties(textNode, segment), segment),
+      fills: serializeFills(segment.fills),
+    }));
   }
 
   // Children + classification-based export collection (single pass)
@@ -463,9 +548,83 @@ function serializeAndCollect(
   return { serialized: result, count };
 }
 
+interface ComponentMetadata {
+  componentId?: string;
+  componentKey?: string;
+  warning?: string;
+}
+
+interface ComponentResolutionCache {
+  instances: Map<string, Promise<ComponentMetadata>>;
+  components: Map<string, ComponentMetadata>;
+}
+
+function componentResolutionCache(): ComponentResolutionCache {
+  return {instances: new Map(), components: new Map()};
+}
+
+async function hydrateComponentMetadata(
+  root: SceneNode, serializedNodes: Map<string, SerializedNode>,
+  cache: ComponentResolutionCache, warnings: string[],
+) {
+  const instances: InstanceNode[] = [];
+  function visit(node: SceneNode) {
+    if (!node.visible) return;
+    if (node.type === 'INSTANCE') instances.push(node);
+    if ('children' in node) node.children.forEach(visit);
+  }
+  visit(root);
+  async function resolve(node: InstanceNode): Promise<ComponentMetadata> {
+    const serialized = serializedNodes.get(node.id)!;
+    if (serialized.componentId && serialized.componentKey) {
+      return {componentId: serialized.componentId, componentKey: serialized.componentKey};
+    }
+    if (serialized.componentId && cache.components.has(serialized.componentId)) {
+      return cache.components.get(serialized.componentId)!;
+    }
+    try {
+      // mainComponent is write-only under dynamic-page access. Never read it.
+      const component = await node.getMainComponentAsync();
+      if (!component) return {warning: 'Main component is unavailable or detached.'};
+      const cached = cache.components.get(component.id);
+      if (cached) return cached;
+      const metadata: ComponentMetadata = {componentId: component.id};
+      try {
+        const key = component.key;
+        if (key) metadata.componentKey = key;
+        else metadata.warning = 'Main component has no available component key.';
+      } catch (error) {
+        metadata.warning = `Main component key is unavailable: ${String(error)}`;
+      }
+      cache.components.set(component.id, metadata);
+      return metadata;
+    } catch (error) {
+      return {warning: String(error)};
+    }
+  }
+  for (let index = 0; index < instances.length; index += IMAGE_EXPORT_CONCURRENCY) {
+    await Promise.all(instances.slice(index, index + IMAGE_EXPORT_CONCURRENCY).map(async node => {
+      if (!cache.instances.has(node.id)) cache.instances.set(node.id, resolve(node));
+      const metadata = await cache.instances.get(node.id)!;
+      const serialized = serializedNodes.get(node.id)!;
+      if (metadata.componentId) serialized.componentId = metadata.componentId;
+      if (metadata.componentKey) serialized.componentKey = metadata.componentKey;
+      if (metadata.warning) {
+        const message = `Component metadata unavailable for ${describeNode(node)}: ${metadata.warning} Explicit nodeId/name mappings remain available.`;
+        serialized.componentMetadataWarning = metadata.warning;
+        warnings.push(message);
+      }
+    }));
+  }
+}
+
+interface ExportOptions {
+  rasterizeMissingFonts: boolean;
+}
+
 // --- Main export logic ---
 
-async function exportFrame(frameNode: SceneNode, exportScale: number = 2, diagnostics: ExportDiagnostics = { stage: 'serializing nodes' }) {
+async function exportFrame(frameNode: SceneNode, exportScale: number = 2, diagnostics: ExportDiagnostics = { stage: 'serializing nodes' }, componentCache = componentResolutionCache(), exportOptions: ExportOptions = {rasterizeMissingFonts: false}) {
   diagnostics.stage = 'serializing nodes';
   figma.ui.postMessage({ type: 'progress', message: 'Serializing nodes...' });
 
@@ -473,10 +632,59 @@ async function exportFrame(frameNode: SceneNode, exportScale: number = 2, diagno
   const exportEntries: ExportEntry[] = [];
   const { serialized: document, count: nodeCount } = serializeAndCollect(frameNode, 0, exportEntries, diagnostics);
   diagnostics.node = undefined;
-  diagnostics.stage = 'exporting images';
+  const warnings: string[] = [];
 
-  // Export images with bounded concurrency
+  // The explicit plan owns new classification decisions; legacy helpers remain stable.
+  const exportPlan: Record<string, any> = {};
+  exportEntries.length = 0;
+  const serializedNodes = new Map<string, SerializedNode>();
+  function indexSerialized(node: SerializedNode) {
+    serializedNodes.set(node.id, node);
+    if (node.exportMetadataWarnings) warnings.push(...node.exportMetadataWarnings);
+    node.children?.forEach(indexSerialized);
+  }
+  indexSerialized(document);
+  const flowIds = flowContainerIds(document);
+  function collect(node: SceneNode, covered = false) {
+    if (!node.visible) return;
+    const serialized = serializedNodes.get(node.id)!;
+    const classification = node === frameNode ? 'container' : classifyNodeForExport(node, flowIds.has(node.id));
+    const explicitMissingFont = node.type === 'TEXT' && exportOptions.rasterizeMissingFonts
+      && serialized.hasMissingFont === true && node.characters.length > 0;
+    const affine = node.type === 'TEXT' ? unsupportedTextTransform(node, frameNode) : undefined;
+    const styleApproximation = node.type === 'TEXT' ? unsupportedTextRuns(serialized.textRuns) : undefined;
+    const containerFallback = node.type !== 'TEXT' && node !== frameNode && flowIds.has(node.id)
+      ? unsupportedFlowContainerStyle(node, serialized, frameNode) : undefined;
+    const reason = explicitMissingFont ? 'missing-font' : affine || styleApproximation || containerFallback;
+    const raster = !covered && (classification === 'image' || classification === 'image_group'
+      || explicitMissingFont || !!affine || !!containerFallback);
+    const reasonCode = explicitMissingFont ? 'missing-font' : affine ? 'unsupported-affine'
+      : styleApproximation ? 'text-style-approximation'
+      : containerFallback?.startsWith('unsupported-relative-affine:') ? 'unsupported-affine'
+      : containerFallback ? 'unsupported-container-style' : undefined;
+    const decisionSource = explicitMissingFont ? 'explicit-static-option'
+      : affine || containerFallback?.startsWith('unsupported-relative-affine:') ? 'automatic-geometry-fallback'
+      : styleApproximation ? 'automatic-style-approximation'
+      : containerFallback ? 'automatic-container-fallback' : undefined;
+    exportPlan[node.id] = {
+      classification,
+      renderMode: covered || classification === 'skip' ? 'skip' : raster ? 'raster' : 'native',
+      ...(covered ? {reason: 'covered-by-raster-ancestor'} : {}),
+      ...(raster ? {assetRef: node.id} : {}),
+      ...(!covered && reason ? {reason, reasonCode, decisionSource, ...(node.type === 'TEXT' ? {semanticLabel: node.characters} : {})} : {}),
+    };
+    if (!covered && !raster && styleApproximation) {
+      warnings.push(`Native text style approximation for ${describeNode(node)}: ${styleApproximation}. Text remains editable; inspect the source runs and converter diagnostics.`);
+    }
+    if (raster) exportEntries.push({node, drawableName: stableDrawableName(node.id)});
+    if ('children' in node) for (const child of node.children) collect(child, covered || raster);
+  }
+  collect(frameNode);
+  diagnostics.stage = 'resolving component metadata';
+  await hydrateComponentMetadata(frameNode, serializedNodes, componentCache, warnings);
+  diagnostics.stage = 'exporting images';
   const exportedImages: Record<string, string> = {};
+  const assetManifest: Record<string, any> = {};
 
   figma.ui.postMessage({
     type: 'progress',
@@ -494,6 +702,12 @@ async function exportFrame(frameNode: SceneNode, exportScale: number = 2, diagno
           format: 'PNG',
           constraint: { type: 'SCALE', value: exportScale },
         });
+        const dimensions = pngDimensions(bytes);
+        assetManifest[id] = {
+          drawableName: stableDrawableName(id), ...dimensions, exportScale,
+          logicalBounds: computeBoundingBox(entry.node),
+          renderBounds: ('absoluteRenderBounds' in entry.node && entry.node.absoluteRenderBounds) || computeBoundingBox(entry.node),
+        };
         exportedImages[id] = figma.base64Encode(bytes);
       } catch (err) {
         failures.push(`${entry.drawableName}: ${String(err)}`);
@@ -514,7 +728,6 @@ async function exportFrame(frameNode: SceneNode, exportScale: number = 2, diagno
   diagnostics.stage = 'exporting frame screenshot';
   figma.ui.postMessage({ type: 'progress', message: 'Exporting frame screenshot...' });
   let frameScreenshot: string | null = null;
-  const warnings: string[] = [];
   try {
     const frameBytes = await frameNode.exportAsync({
       format: 'PNG',
@@ -528,102 +741,223 @@ async function exportFrame(frameNode: SceneNode, exportScale: number = 2, diagno
   // Assemble output
   diagnostics.stage = 'assembling JSON';
   const output: Record<string, any> = {
+    schemaVersion: 1,
+    exporterVersion: EXPORTER_VERSION,
+    capabilities: CAPABILITIES,
     name: figma.root.name,
     nodes: {
       [frameNode.id]: {
         document,
       },
     },
+    _exportOptions: {...exportOptions},
     _exportedImages: exportedImages,
+    _assetManifest: assetManifest,
+    _exportPlan: exportPlan,
   };
   if (frameScreenshot) {
     output._frameScreenshot = frameScreenshot;
   }
   if (warnings.length) output._exportWarnings = warnings;
 
-  // No indent — saves ~30% size on base64-heavy payloads
+  return output;
+}
+
+function stableDrawableName(id: string): string {
+  return `img_${cleanNodeId(id).toLowerCase().replace(/[^a-z0-9_]/g, '_')}`;
+}
+
+function pngDimensions(bytes: Uint8Array): {width: number; height: number} {
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (bytes.length < 24 || signature.some((v, i) => bytes[i] !== v)
+    || String.fromCharCode(...bytes.slice(12, 16)) !== 'IHDR') {
+    throw new Error('PNG export returned an invalid PNG header.');
+  }
+  const read = (i: number) => bytes[i] * 16777216 + bytes[i + 1] * 65536 + bytes[i + 2] * 256 + bytes[i + 3];
+  const width = read(16), height = read(20);
+  if (!width || !height) throw new Error('PNG export has empty dimensions.');
+  return {width, height};
+}
+
+function unsupportedTextTransform(node: SceneNode, root: SceneNode): string | undefined {
+  const [[ra, rb], [rc, rd]] = root.absoluteTransform;
+  const determinant = ra * rd - rb * rc;
+  if (Math.abs(determinant) < 1e-10) return 'unsupported-relative-affine: singular-root';
+  const [[na, nb], [nc, nd]] = node.absoluteTransform;
+  const a = (rd * na - rb * nc) / determinant, b = (rd * nb - rb * nd) / determinant;
+  const c = (-rc * na + ra * nc) / determinant, d = (-rc * nb + ra * nd) / determinant;
+  const sx = Math.hypot(a, c), sy = Math.hypot(b, d);
+  if (a * d - b * c <= 0) return 'unsupported-relative-affine: reflection-or-singular';
+  if (Math.abs(a * b + c * d) > 1e-5 * sx * sy) return 'unsupported-relative-affine: skew';
+  if (Math.abs(sx - sy) > 1e-5 * Math.max(sx, sy)) return 'unsupported-relative-affine: nonuniform-scale';
+  return undefined;
+}
+
+function sendOutput(output: object, frameName: string, requestId: string, warnings: string[]) {
   const jsonStr = JSON.stringify(output);
-
-  figma.ui.postMessage({
-    type: 'progress',
-    message: `Done! JSON size: ${(jsonStr.length / 1024 / 1024).toFixed(1)} MB. Preparing download...`,
-  });
-
-  // Send to UI for download — split into chunks if large
-  diagnostics.stage = 'sending JSON to UI';
-  const CHUNK_SIZE = 1024 * 1024; // 1MB chunks
+  const CHUNK_SIZE = 1024 * 1024;
   if (jsonStr.length > CHUNK_SIZE) {
-    const totalChunks = Math.ceil(jsonStr.length / CHUNK_SIZE);
-    for (let i = 0; i < totalChunks; i++) {
-      figma.ui.postMessage({
-        type: 'export-chunk',
-        chunk: jsonStr.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE),
-        index: i,
-        total: totalChunks,
-      });
+    const total = Math.ceil(jsonStr.length / CHUNK_SIZE);
+    for (let index = 0; index < total; index++) {
+      figma.ui.postMessage({type: 'export-chunk', requestId, chunk: jsonStr.slice(index * CHUNK_SIZE, (index + 1) * CHUNK_SIZE), index, total});
     }
-    figma.ui.postMessage({
-      type: 'export-chunks-done',
-      total: totalChunks,
-      frameName: frameNode.name,
-      warnings,
-    });
+    figma.ui.postMessage({type: 'export-chunks-done', requestId, total, frameName, warnings});
   } else {
-    figma.ui.postMessage({
-      type: 'export-complete',
-      data: jsonStr,
-      frameName: frameNode.name,
-      warnings,
-    });
+    figma.ui.postMessage({type: 'export-complete', requestId, data: jsonStr, frameName, warnings});
   }
 }
 
 // --- Plugin entry point ---
 
-figma.on('run', ({ command }: RunEvent) => {
-  if (command === 'export-frames') {
-    const selection = figma.currentPage.selection;
+function isExportFrame(node: SceneNode): boolean {
+  return !node.removed && ['FRAME', 'COMPONENT', 'INSTANCE'].includes(node.type);
+}
 
-    if (selection.length === 0) {
-      figma.notify('Please select a frame to export.');
-      figma.closePlugin();
-      return;
-    }
-
-    const frame = selection.find(
-      n => n.type === 'FRAME' || n.type === 'COMPONENT' || n.type === 'INSTANCE'
-    );
-
-    if (!frame) {
-      figma.notify('Please select a FRAME, COMPONENT, or INSTANCE node.');
-      figma.closePlugin();
-      return;
-    }
-
-    figma.showUI(__html__, { width: 400, height: 240 });
-    let exporting = false;
-    figma.ui.onmessage = async (msg) => {
-      if (msg.type !== 'start-export' || exporting) return;
-      exporting = true;
-      const diagnostics: ExportDiagnostics = { stage: 'checking selection' };
-      try {
-        // Read the current selection for retries after deletion or reselection.
-        const selected = figma.currentPage.selection.find(n => !n.removed && (
-          n.type === 'FRAME' || n.type === 'COMPONENT' || n.type === 'INSTANCE'
-        ));
-        if (!selected) throw new Error('Select a FRAME, COMPONENT, or INSTANCE, then retry.');
-        diagnostics.frame = describeNode(selected);
-        const scale = Number(msg.scale || 2);
-        diagnostics.scale = scale;
-        if (!Number.isFinite(scale) || scale <= 0) throw new Error('Export scale must be positive.');
-        await exportFrame(selected, scale, diagnostics);
-      } catch (err) {
-        const details = formatExportError(err, diagnostics);
-        console.error(`[Figma to Android Exporter]\n${details}`);
-        figma.ui.postMessage({ type: 'error', message: String(err), details });
-      } finally {
-        exporting = false;
-      }
-    };
+function pageFrames(): SceneNode[] {
+  const result: SceneNode[] = [];
+  function visit(node: SceneNode) {
+    if (isExportFrame(node)) result.push(node);
+    else if ('children' in node) node.children.forEach(visit);
   }
+  figma.currentPage.children.forEach(visit);
+  // A nested frame explicitly selected by the user remains available.
+  for (const node of figma.currentPage.selection) {
+    if (isExportFrame(node) && !result.some(n => n.id === node.id)) result.push(node);
+  }
+  return result;
+}
+
+function frameInfo(frame: SceneNode) {
+  let nodes = 0, text = 0, assets = 0, mixedRuns = 0, missingFonts = 0, missingFontRasterAssets = 0, unsupportedStyles = 0;
+  const warnings: string[] = [];
+  const flowIds = flowContainerIds(frame as any);
+  const mixedExamples: string[] = [], missingExamples: string[] = [], unsupportedExamples: string[] = [];
+  const exampleLimit = 5;
+  function example(target: string[], node: SceneNode, reason: string) {
+    if (target.length < exampleLimit) target.push(`[${node.id}] ${node.name.slice(0, 100)}: ${reason}`);
+  }
+  function addWarning(count: number, label: string, examples: string[], guidance: string) {
+    if (!count) return;
+    warnings.push(`${count} ${label}. ${guidance}`, ...examples);
+    if (count > examples.length) warnings.push(`${count - examples.length} more ${label}; see the full export metadata and plan.`);
+  }
+  function visit(node: SceneNode, covered = false) {
+    if (!node.visible) return;
+    nodes++;
+    const cls = classifyNodeForExport(node, flowIds.has(node.id));
+    const flowStyle = node !== frame && flowIds.has(node.id)
+      ? unsupportedFlowContainerStyle(node, node as any, frame) : undefined;
+    const segments = node.type === 'TEXT' ? getTextSegments(node) : [];
+    const affine = node.type === 'TEXT' ? unsupportedTextTransform(node, frame) : undefined;
+    const styleApproximation = node.type === 'TEXT' ? unsupportedTextRuns(segments.map(segment => ({
+      style: textStyle(node, getTextProperties(node, segment), segment), fills: segment.fills,
+    }))) : undefined;
+    const unsupported = affine || styleApproximation;
+    const raster = node !== frame && (cls === 'image' || cls === 'image_group' || !!affine || !!flowStyle);
+    if (raster && !covered) assets++;
+    if (node.type === 'TEXT') {
+      text++;
+      if (segments.length > 1) {
+        mixedRuns++;
+        example(mixedExamples, node, `mixed-text-runs: ${segments.length} styled ranges`);
+      }
+      if (node.hasMissingFont === true && node.characters.length > 0) {
+        missingFonts++;
+        const fonts = [...new Set(segments.map(segment => `${segment.fontName.family} / ${segment.fontName.style}`))].slice(0, 5);
+        example(missingExamples, node, `missing-font: Figma reports unavailable fonts; requested family/style: ${fonts.join('; ')}`);
+        if (!covered && !raster) missingFontRasterAssets++;
+      }
+      if (unsupported) {
+        unsupportedStyles++;
+        example(unsupportedExamples, node, unsupported);
+      }
+    }
+    if (flowStyle) {
+      unsupportedStyles++;
+      example(unsupportedExamples, node, flowStyle);
+    }
+    if ('effects' in node && node.effects.some(effect => effect.visible !== false)) {
+      unsupportedStyles++;
+      example(unsupportedExamples, node, `effects: ${node.effects.filter(effect => effect.visible !== false).map(effect => effect.type).slice(0, 4).join(', ')}; check converter support`);
+    }
+    if ('blendMode' in node && !['NORMAL', 'PASS_THROUGH'].includes(node.blendMode)) {
+      unsupportedStyles++;
+      example(unsupportedExamples, node, `blend-mode: ${node.blendMode}`);
+    }
+    if ('children' in node) node.children.forEach(child => visit(child, covered || raster));
+  }
+  visit(frame);
+  addWarning(mixedRuns, 'text nodes use mixed styles', mixedExamples,
+    'Text stays native and editable. Basic bold/italic/color spans are supported; other styles may be approximated. Inspect source runs and converter diagnostics.');
+  addWarning(missingFonts, 'text nodes have missing fonts', missingExamples,
+    'Native text proceeds with Android font fallback when matching fonts are unavailable. An optional font map can improve appearance; matching fonts are not required to export. The plugin does not select replacement fonts.');
+  addWarning(unsupportedStyles, 'style features need geometry fallback or native style approximation', unsupportedExamples,
+    'Inspect these node IDs and the export plan. Text style limitations stay editable with explicit approximation warnings; unsupported geometry still uses raster fallback.');
+  return {id: frame.id, name: frame.name, width: frame.width, height: frame.height,
+    counts: {nodes, text, assets, mixedRuns, missingFonts, missingFontRasterAssets, unsupportedStyles}, warnings};
+}
+
+figma.on('run', ({ command }: RunEvent) => {
+  if (command !== 'export-frames') return;
+  figma.showUI(__html__, {width: 440, height: 650});
+  let exporting = false;
+  let sequence = 0;
+  const refresh = () => {
+    if (exporting) return;
+    try {
+      figma.ui.postMessage({type: 'frame-list', frames: pageFrames().map(frameInfo),
+        selectedIds: figma.currentPage.selection.filter(isExportFrame).map(n => n.id)});
+    } catch (err) {
+      figma.ui.postMessage({type: 'preflight-warning', message: `Frame information unavailable: ${String(err)}`});
+    }
+  };
+  figma.on('selectionchange', refresh);
+  let watchedPage = figma.currentPage;
+  watchedPage.on('nodechange', refresh);
+  figma.on('currentpagechange', () => {
+    watchedPage.off('nodechange', refresh);
+    watchedPage = figma.currentPage;
+    watchedPage.on('nodechange', refresh);
+    refresh();
+  });
+  figma.ui.onmessage = async (msg) => {
+    if (msg.type === 'refresh-frames') { refresh(); return; }
+    if (msg.type !== 'start-export' || exporting) return;
+    exporting = true;
+    const requestId = typeof msg.requestId === 'string' ? msg.requestId : `export-${++sequence}`;
+    figma.ui.postMessage({type: 'export-started', requestId});
+    const diagnostics: ExportDiagnostics = {stage: 'checking selection'};
+    try {
+      const available = pageFrames();
+      const ids: string[] | undefined = Array.isArray(msg.frameIds) ? [...new Set<string>(msg.frameIds)] : undefined;
+      const selected = ids ? ids.map(id => available.find(n => n.id === id))
+        : [figma.currentPage.selection.find(isExportFrame)];
+      if (!selected.length || selected.some(n => !n || !isExportFrame(n))) {
+        throw new Error('Select a FRAME, COMPONENT, or INSTANCE, then retry.');
+      }
+      const scale = Number(msg.scale || 2);
+      diagnostics.scale = scale;
+      if (!Number.isFinite(scale) || scale <= 0 || scale > 4) throw new Error('Export scale must be between 0 and 4.');
+      const frames: Record<string, any>[] = [];
+      const componentCache = componentResolutionCache();
+      const exportOptions: ExportOptions = {rasterizeMissingFonts: msg.exportOptions?.rasterizeMissingFonts === true};
+      for (const frame of selected as SceneNode[]) {
+        diagnostics.frame = describeNode(frame);
+        frames.push(await exportFrame(frame, scale, diagnostics, componentCache, exportOptions));
+      }
+      const warnings = frames.flatMap(frame => frame._exportWarnings || []);
+      const output = frames.length === 1 ? frames[0] : {
+        _exportBatch: {schemaVersion: 1, exporterVersion: EXPORTER_VERSION}, _exportOptions: {...exportOptions}, frames,
+      };
+      diagnostics.stage = 'sending JSON to UI';
+      sendOutput(output, frames.length === 1 ? selected[0]!.name : 'frames', requestId, warnings);
+    } catch (err) {
+      const details = formatExportError(err, diagnostics);
+      console.error(`[Figma to Android Exporter]\n${details}`);
+      figma.ui.postMessage({type: 'error', requestId, message: String(err), details});
+    } finally {
+      exporting = false;
+    }
+  };
+  refresh();
 });
