@@ -10,7 +10,7 @@ Git checkout / worktree
 + reusable Herdr layout
 ```
 
-Current version: **0.6.4**
+Current version: **0.7.4**
 
 ## Install
 
@@ -35,8 +35,8 @@ Make sure `~/.local/bin` is in `PATH`.
 hd [--layout NAME]
 hd new <branch> [--base REF] [--layout NAME] [--no-open]
 hd open <branch> [--layout NAME]
-hd list
-hd close [-y]
+hd list [--json]
+hd close [-y|--yes]
 hd remove [branch|path]
 hd rm [branch|path]
 hd layout save [name]
@@ -110,6 +110,20 @@ hd open feature/login
 
 - existing worktree → open/focus it in Herdr
 - no worktree → refuse and suggest `hd new`
+
+## Listing worktrees and agents
+
+`hd list` shows each checkout, its Herdr workspace state, and the agents reported by Herdr.
+
+```text
+BRANCH                       HERDR    AGENT                        PATH
+main                         open     Codex:working                /repo
+feature/login                closed   -                            /worktrees/login
+```
+
+Multiple agent statuses appear as a comma-separated list. In the `AGENT` column, `-` means no agents were reported and `?` means the state is unavailable.
+
+`hd list --json` returns `schema_version: 1` and a `worktrees` array. Each entry includes `branch`, `path`, `primary`, `herdr` (`open`, `closed`, or `unknown`), `workspace_id`, `agents_known`, and `agents`. Each agent includes `pane_id`, `agent`, `display_agent`, and `status`. Check `agents_known` before treating an empty array as evidence that no agents are running.
 
 ## Layouts
 
@@ -297,11 +311,13 @@ From inside a Herdr workspace:
 hd close
 ```
 
-`hd` asks for confirmation before closing the current workspace. Press **`y` or `Y` once** to confirm immediately; Enter is not required. Any other key cancels. This closes **Herdr state only** and keeps the Git checkout/worktree intact.
+`hd close` keeps the Git checkout. It identifies the workspace before asking for confirmation. Press **`y` or `Y` once** to confirm. Any other key cancels.
 
-If the current workspace is a primary workspace with linked-worktree workspaces still open, Herdr requires explicit group intent. `hd` detects `workspace_group_close_required` and asks for a second confirmation before closing the whole Herdr workspace group.
+`hd` first checks the current Herdr pane when `HERDR_PANE_ID` is available. In a Codex shell, it then looks for a unique pane matching `CODEX_THREAD_ID`. If that fails, it looks for a unique Codex pane whose foreground or pane directory is under the current Git root. If the caller remains ambiguous, `hd` stops. Outside Codex, it can validate `HERDR_WORKSPACE_ID` or match a unique workspace by directory.
 
-Run `hd close -y` to skip both confirmation prompts. If Herdr requires a group close, this also closes the linked workspaces in that group.
+After confirmation, `hd` closes other Codex panes in the selected workspace before asking Herdr to close the workspace. The calling pane stays open until Herdr closes the workspace. A cleanup error stops the workspace close.
+
+If Herdr requires closing a whole worktree group, `hd` asks for a second confirmation. **Cancelling at the second prompt leaves previously closed Codex panes closed.** Both `hd close -y` and `hd close --yes` skip both prompts, including group confirmation.
 
 Equivalent raw Herdr command:
 
@@ -343,6 +359,10 @@ Before removing the checkout, `hd` saves files from its top-level `plan/` and `p
 To include another top-level directory, add its name to `WORKTREE_ARCHIVE_DIRS` in `hd` before installing.
 
 If checkout files remain after Git removes the worktree registration, `hd rm` reports the remaining path and exits with an error. `hd list` shows worktrees that are still registered with Git.
+
+## Checking Herdr compatibility
+
+`hd doctor` checks dependencies, socket location, layouts, and stale worktree metadata. It also checks for Herdr's `pane list`, `pane current`, `pane close`, `workspace close`, and `worktree create/open/remove` commands. When Herdr exposes its API schema, `hd` checks `layout.apply` and `layout.export`. Missing dependencies or capabilities cause a nonzero exit. If the schema is unavailable, the layout checks report `unknown`.
 
 ## Herdr layout API
 

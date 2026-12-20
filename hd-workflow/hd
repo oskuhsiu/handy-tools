@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-HD_VERSION="0.6.4"
+HD_VERSION="0.7.4"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 LAYOUT_DIR="${HD_LAYOUT_DIR:-$CONFIG_HOME/herdr/layouts}"
 DEFAULT_LAYOUT="${HD_DEFAULT_LAYOUT:-dev}"
@@ -143,6 +143,17 @@ workspace_list_json() {
   response="$(herdr_json "workspace.list" workspace list)" || return 1
   printf '%s\n' "$response" | jq -e '.result.workspaces | type == "array"' >/dev/null 2>&1 || {
     warn "Unexpected workspace.list response schema"
+    printf '%s\n' "$response" | jq >&2
+    return 1
+  }
+  printf '%s\n' "$response"
+}
+
+pane_list_json() {
+  local response
+  response="$(herdr_json "pane.list" pane list)" || return 1
+  printf '%s\n' "$response" | jq -e '.result.panes | type == "array"' >/dev/null 2>&1 || {
+    warn "Unexpected pane.list response schema"
     printf '%s\n' "$response" | jq >&2
     return 1
   }
@@ -521,28 +532,107 @@ open_worktree() {
 }
 
 list_workspaces() {
-  local worktrees ws_json herdr_known=1 count i branch path workspace_id status
+  local json_output="${1:-0}"
+  local worktrees ws_json panes_json herdr_known=1 panes_known=1
+  local workspaces='[]' panes='[]' result count i branch path status agent_summary
+
   git_root >/dev/null || die "Not inside a Git repository"
   worktrees="$(git_worktrees_json)"
-  if ! ws_json="$(workspace_list_json)"; then
+
+  if ws_json="$(workspace_list_json)"; then
+    workspaces="$(printf '%s\n' "$ws_json" | jq -c '.result.workspaces')"
+    if panes_json="$(pane_list_json)"; then
+      panes="$(printf '%s\n' "$panes_json" | jq -c '.result.panes')"
+    else
+      panes_known=0
+      warn "Could not read Herdr pane state; AGENT data will show as unknown"
+    fi
+  else
     herdr_known=0
-    warn "Could not read Herdr workspace state; HERDR column will show '?'"
-    ws_json='{}'
+    panes_known=0
+    warn "Could not read Herdr workspace state; HERDR/AGENT data will show as unknown"
   fi
 
-  printf '\n%-28s %-8s %s\n' "BRANCH" "HERDR" "PATH"
-  printf '%-28s %-8s %s\n' "----------------------------" "--------" "----"
-  count="$(printf '%s\n' "$worktrees" | jq 'length')"
+  result="$(jq -nc \
+    --argjson worktrees "$worktrees" \
+    --argjson workspaces "$workspaces" \
+    --argjson panes "$panes" \
+    --argjson herdr_known "$herdr_known" \
+    --argjson panes_known "$panes_known" '
+    {
+      schema_version: 1,
+      worktrees: (
+        $worktrees
+        | to_entries
+        | map(
+            .key as $index
+            | .value as $wt
+            | ($workspaces
+               | map(select((.worktree.checkout_path // .cwd) == $wt.path))
+               | .[0].workspace_id // null
+              ) as $workspace_id
+            | {
+                branch: ($wt.branch // "(detached)"),
+                path: $wt.path,
+                primary: ($index == 0),
+                herdr: (
+                  if $herdr_known == 0 then "unknown"
+                  elif $workspace_id != null then "open"
+                  else "closed"
+                  end
+                ),
+                workspace_id: $workspace_id,
+                agents_known: (
+                  if $herdr_known == 0 then false
+                  elif $workspace_id == null then true
+                  else ($panes_known == 1)
+                  end
+                ),
+                agents: (
+                  if $herdr_known == 1 and $workspace_id != null and $panes_known == 1 then
+                    [
+                      $panes[]
+                      | select((.workspace_id // "") == $workspace_id)
+                      | select((.agent // "") != "" or (.display_agent // "") != "")
+                      | {
+                          pane_id: .pane_id,
+                          agent: (.agent // null),
+                          display_agent: (.display_agent // .agent // null),
+                          status: (.agent_status // "unknown")
+                        }
+                    ]
+                  else
+                    []
+                  end
+                )
+              }
+          )
+      )
+    }
+  ')" || die "Failed to build workspace status"
+
+  if (( json_output )); then
+    printf '%s\n' "$result" | jq .
+    return
+  fi
+
+  printf '\n%-28s %-8s %-28s %s\n' "BRANCH" "HERDR" "AGENT" "PATH"
+  printf '%-28s %-8s %-28s %s\n' "----------------------------" "--------" "----------------------------" "----"
+  count="$(printf '%s\n' "$result" | jq '.worktrees | length')"
   for (( i=0; i<count; i++ )); do
-    branch="$(printf '%s\n' "$worktrees" | jq -r ".[$i].branch // \"(detached)\"")"
-    path="$(printf '%s\n' "$worktrees" | jq -r ".[$i].path")"
-    if (( herdr_known )); then
-      workspace_id="$(find_workspace_id_by_cwd "$ws_json" "$path")"
-      [[ -n "$workspace_id" ]] && status="open" || status="-"
-    else
-      status="?"
-    fi
-    printf '%-28s %-8s %s\n' "$branch" "$status" "$path"
+    branch="$(printf '%s\n' "$result" | jq -r ".worktrees[$i].branch")"
+    path="$(printf '%s\n' "$result" | jq -r ".worktrees[$i].path")"
+    status="$(printf '%s\n' "$result" | jq -r ".worktrees[$i].herdr")"
+    agent_summary="$(printf '%s\n' "$result" | jq -r ".worktrees[$i] |
+      if .herdr == \"unknown\" or (.agents_known | not) then \"?\"
+      elif (.agents | length) == 0 then \"-\"
+      else
+        [.agents[] | ((.display_agent // .agent // \"agent\") + \":\" + (.status // \"unknown\"))]
+        | unique
+        | join(\",\")
+      end
+    ")"
+    printf '%-28s %-8s %-28s %s\n' "$branch" "$status" "$agent_summary" "$path"
   done
   printf '\n'
 }
@@ -561,20 +651,190 @@ confirm_action() {
   esac
 }
 
-close_workspace() {
-  local assume_yes="${1:-}"
-  local workspace_id="${HERDR_WORKSPACE_ID:-}" response code
-  [[ -n "$workspace_id" ]] || die "Not inside a Herdr workspace"
+resolve_close_context() {
+  local response workspace_id pane_id panes_json session_matches cwd_matches
+  local ws_json root matches count
 
-  if [[ "$assume_yes" != -y ]]; then
-    log "Close current Herdr workspace?"
-    log "  workspace: $workspace_id"
-    log "  cwd: ${PWD:-unknown}"
+  if [[ -n "${HERDR_PANE_ID:-}" ]]; then
+    if response="$(herdr pane current --current 2>/dev/null)"; then
+      if printf '%s\n' "$response" | jq -e '.error == null and .result.pane.workspace_id != null and .result.pane.pane_id != null' >/dev/null 2>&1; then
+        workspace_id="$(printf '%s\n' "$response" | jq -r '.result.pane.workspace_id')"
+        pane_id="$(printf '%s\n' "$response" | jq -r '.result.pane.pane_id')"
+        jq -nc --arg workspace "$workspace_id" --arg pane "$pane_id" \
+          '{workspace_id:$workspace,pane_id:$pane,source:"pane_current"}'
+        return
+      fi
+    fi
+  fi
+
+  if [[ -n "${CODEX_THREAD_ID:-}" ]]; then
+    panes_json="$(pane_list_json 2>/dev/null || true)"
+
+    if [[ -n "$panes_json" ]]; then
+      session_matches="$(printf '%s\n' "$panes_json" | jq -c --arg session "$CODEX_THREAD_ID" '
+        [
+          .result.panes[]
+          | select((.pane_id // "") != "" and (.workspace_id // "") != "")
+          | select(
+              ((.agent // "") | ascii_downcase) == "codex"
+              or ((.display_agent // "") | ascii_downcase) == "codex"
+            )
+          | select(
+              (.agent_session.agent // "codex" | ascii_downcase) == "codex"
+              and (.agent_session.value // "") == $session
+            )
+        ]
+      ')"
+      count="$(printf '%s\n' "$session_matches" | jq 'length')"
+      if (( count == 1 )); then
+        workspace_id="$(printf '%s\n' "$session_matches" | jq -r '.[0].workspace_id')"
+        pane_id="$(printf '%s\n' "$session_matches" | jq -r '.[0].pane_id')"
+        jq -nc --arg workspace "$workspace_id" --arg pane "$pane_id" \
+          '{workspace_id:$workspace,pane_id:$pane,source:"codex_thread"}'
+        return
+      fi
+
+      root="$(git_root 2>/dev/null || pwd -P)"
+      cwd_matches="$(printf '%s\n' "$panes_json" | jq -c --arg root "$root" '
+        def under_root($value):
+          ($value // "") as $path
+          | $path == $root or ($path | startswith($root + "/"));
+        [
+          .result.panes[]
+          | select((.pane_id // "") != "" and (.workspace_id // "") != "")
+          | select(
+              ((.agent // "") | ascii_downcase) == "codex"
+              or ((.display_agent // "") | ascii_downcase) == "codex"
+            )
+          | select(under_root(.foreground_cwd) or under_root(.cwd))
+        ]
+      ')"
+      count="$(printf '%s\n' "$cwd_matches" | jq 'length')"
+      if (( count == 1 )); then
+        workspace_id="$(printf '%s\n' "$cwd_matches" | jq -r '.[0].workspace_id')"
+        pane_id="$(printf '%s\n' "$cwd_matches" | jq -r '.[0].pane_id')"
+        jq -nc --arg workspace "$workspace_id" --arg pane "$pane_id" \
+          '{workspace_id:$workspace,pane_id:$pane,source:"codex_cwd"}'
+        return
+      fi
+    fi
+
+    warn "Codex shell detected, but its Herdr pane could not be identified safely."
+    return 1
+  fi
+
+  ws_json="$(workspace_list_json)" || return 1
+
+  if [[ -n "${HERDR_WORKSPACE_ID:-}" ]]; then
+    workspace_id="$(printf '%s\n' "$ws_json" | jq -r --arg workspace "$HERDR_WORKSPACE_ID" '
+      .result.workspaces
+      | map(select((.workspace_id // "") == $workspace))
+      | .[0].workspace_id // empty
+    ')"
+    if [[ -n "$workspace_id" ]]; then
+      jq -nc --arg workspace "$workspace_id" \
+        '{workspace_id:$workspace,pane_id:null,source:"workspace_env"}'
+      return
+    fi
+  fi
+
+  root="$(git_root 2>/dev/null || pwd -P)"
+  matches="$(printf '%s\n' "$ws_json" | jq -c --arg cwd "$root" '
+    [.result.workspaces[] | select((.cwd // "") == $cwd)]
+  ')"
+  count="$(printf '%s\n' "$matches" | jq 'length')"
+  if (( count == 1 )); then
+    workspace_id="$(printf '%s\n' "$matches" | jq -r '.[0].workspace_id')"
+    jq -nc --arg workspace "$workspace_id" \
+      '{workspace_id:$workspace,pane_id:null,source:"cwd"}'
+    return
+  fi
+
+  return 1
+}
+
+close_agent_pane() {
+  local pane_id="$1" response code
+
+  if response="$(herdr pane close "$pane_id")"; then
+    json_check_error "$response" "pane.close" || return 1
+    return
+  fi
+
+  if ! printf '%s\n' "$response" | jq -e . >/dev/null 2>&1; then
+    printf '[hd] ERROR: pane.close command failed\n' >&2
+    [[ -n "$response" ]] && printf '%s\n' "$response" >&2
+    return 1
+  fi
+
+  code="$(printf '%s\n' "$response" | jq -r '.error.code // empty')"
+  case "$code" in
+    pane_not_found|workspace_not_found)
+      return 0
+      ;;
+    *)
+      printf '[hd] ERROR: pane.close failed\n' >&2
+      printf '%s\n' "$response" | jq '.error // .' >&2
+      return 1
+      ;;
+  esac
+}
+
+cleanup_workspace_agents() {
+  local workspace_id="$1" skip_pane_id="${2:-}" panes pane_ids pane_id
+
+  panes="$(herdr_json "pane.list" pane list --workspace "$workspace_id")" || return 1
+  if ! printf '%s\n' "$panes" | jq -e '.result.panes | type == "array"' >/dev/null 2>&1; then
+    warn "Unexpected pane.list response schema"
+    printf '%s\n' "$panes" | jq >&2
+    return 1
+  fi
+
+  pane_ids="$(printf '%s\n' "$panes" | jq -r --arg workspace "$workspace_id" --arg skip_pane "$skip_pane_id" '
+    .result.panes[]
+    | select((.workspace_id // "") == $workspace)
+    | select((.pane_id // "") != "")
+    | select((.pane_id // "") != $skip_pane)
+    | select(
+        ((.agent // "") | ascii_downcase) == "codex"
+        or ((.display_agent // "") | ascii_downcase) == "codex"
+      )
+    | .pane_id
+  ')"
+
+  [[ -n "$pane_ids" ]] || return 0
+
+  while IFS= read -r pane_id; do
+    [[ -n "$pane_id" ]] || continue
+    log "Closing workspace agent pane: $pane_id (codex)"
+    close_agent_pane "$pane_id" || return 1
+  done <<< "$pane_ids"
+}
+
+close_workspace() {
+  local assume_yes="${1:-0}" context workspace_id caller_pane_id source response code
+
+  context="$(resolve_close_context)" || die "Could not resolve the current Herdr workspace"
+  workspace_id="$(printf '%s\n' "$context" | jq -r '.workspace_id // empty')"
+  caller_pane_id="$(printf '%s\n' "$context" | jq -r '.pane_id // empty')"
+  source="$(printf '%s\n' "$context" | jq -r '.source // "unknown"')"
+  [[ -n "$workspace_id" ]] || die "Could not resolve the current Herdr workspace"
+
+  log "Close current Herdr workspace?"
+  log "  workspace: $workspace_id"
+  log "  cwd: ${PWD:-unknown}"
+  [[ "$source" == "pane_current" ]] || warn "Resolved workspace via $source because pane identity was unavailable."
+  if (( assume_yes == 0 )); then
     if ! confirm_action "Continue? [y/N] "; then
       log "Cancelled"
       return
     fi
   fi
+
+  cleanup_workspace_agents "$workspace_id" "$caller_pane_id" || {
+    warn "Workspace agent cleanup failed; workspace was left open."
+    return 1
+  }
 
   if response="$(herdr workspace close "$workspace_id")"; then
     json_check_error "$response" "workspace.close" || return 1
@@ -588,6 +848,10 @@ close_workspace() {
   fi
 
   code="$(printf '%s\n' "$response" | jq -r '.error.code // empty')"
+  if [[ "$code" == "workspace_not_found" ]]; then
+    log "Workspace already closed after agent cleanup."
+    return
+  fi
   if [[ "$code" != "workspace_group_close_required" ]]; then
     printf '[hd] ERROR: workspace.close failed\n' >&2
     printf '%s\n' "$response" | jq '.error // .' >&2
@@ -596,9 +860,11 @@ close_workspace() {
 
   warn "This workspace has linked worktree workspaces."
   warn "Closing it requires closing the entire Herdr group."
-  if [[ "$assume_yes" != -y ]] && ! confirm_action "Close the whole group? [y/N] "; then
-    log "Cancelled"
-    return
+  if (( assume_yes == 0 )); then
+    if ! confirm_action "Close the whole group? [y/N] "; then
+      log "Cancelled"
+      return
+    fi
   fi
 
   herdr_json "workspace.close" workspace close "$workspace_id" --group >/dev/null \
@@ -727,8 +993,88 @@ remove_worktree() {
   log "Removed worktree. Branch was NOT deleted: $branch"
 }
 
+herdr_help_has_subcommand() {
+  local help_text="$1" subcommand="$2"
+  printf '%s\n' "$help_text" | grep -Eq "(^|[[:space:]])${subcommand}([[:space:]]|$)"
+}
+
+doctor_herdr_capabilities() {
+  local pane_help workspace_help worktree_help api_schema capability_missing=0
+  local schema_known=0
+
+  pane_help="$(herdr pane --help 2>&1 || true)"
+  workspace_help="$(herdr workspace --help 2>&1 || true)"
+  worktree_help="$(herdr worktree --help 2>&1 || true)"
+
+  if api_schema="$(herdr api schema --json 2>/dev/null)"; then
+    schema_known=1
+  else
+    api_schema=""
+  fi
+
+  printf '\nHerdr capabilities:\n'
+
+  if herdr_help_has_subcommand "$pane_help" "list"; then
+    printf '%-22s %s\n' "pane list" "ok"
+  else
+    printf '%-22s %s\n' "pane list" "MISSING"
+    capability_missing=1
+  fi
+
+  if herdr_help_has_subcommand "$pane_help" "close"; then
+    printf '%-22s %s\n' "pane close" "ok"
+  else
+    printf '%-22s %s\n' "pane close" "MISSING"
+    capability_missing=1
+  fi
+
+  if herdr_help_has_subcommand "$pane_help" "current"; then
+    printf '%-22s %s\n' "pane current" "ok"
+  else
+    printf '%-22s %s\n' "pane current" "MISSING"
+    capability_missing=1
+  fi
+
+  if herdr_help_has_subcommand "$workspace_help" "close"; then
+    printf '%-22s %s\n' "workspace close" "ok"
+  else
+    printf '%-22s %s\n' "workspace close" "MISSING"
+    capability_missing=1
+  fi
+
+  local subcommand
+  for subcommand in create open remove; do
+    if herdr_help_has_subcommand "$worktree_help" "$subcommand"; then
+      printf '%-22s %s\n' "worktree $subcommand" "ok"
+    else
+      printf '%-22s %s\n' "worktree $subcommand" "MISSING"
+      capability_missing=1
+    fi
+  done
+
+  if (( schema_known )); then
+    if [[ "$api_schema" == *'"layout.apply"'* ]]; then
+      printf '%-22s %s\n' "layout.apply" "ok"
+    else
+      printf '%-22s %s\n' "layout.apply" "MISSING"
+      capability_missing=1
+    fi
+    if [[ "$api_schema" == *'"layout.export"'* ]]; then
+      printf '%-22s %s\n' "layout.export" "ok"
+    else
+      printf '%-22s %s\n' "layout.export" "MISSING"
+      capability_missing=1
+    fi
+  else
+    printf '%-22s %s\n' "layout.apply" "unknown (API schema unavailable)"
+    printf '%-22s %s\n' "layout.export" "unknown (API schema unavailable)"
+  fi
+
+  (( capability_missing == 0 ))
+}
+
 doctor() {
-  local tool root found_missing=0 sock any=0 f
+  local tool root found_missing=0 capability_missing=0 sock any=0 f
   printf 'hd %s\n\n' "$HD_VERSION"
   for tool in git herdr jq python3; do
     if command -v "$tool" >/dev/null 2>&1; then
@@ -755,11 +1101,14 @@ doctor() {
     done
   fi
   (( any )) || printf '  (none)\n'
+  if command -v herdr >/dev/null 2>&1; then
+    doctor_herdr_capabilities || capability_missing=1
+  fi
   if command -v git >/dev/null 2>&1 && git_root >/dev/null 2>&1; then
     printf '\nStale worktree metadata (dry-run only):\n'
     git worktree prune --dry-run --verbose 2>/dev/null || git worktree prune -n -v 2>/dev/null || true
   fi
-  (( found_missing == 0 )) || return 1
+  (( found_missing == 0 && capability_missing == 0 )) || return 1
 }
 
 usage() {
@@ -771,8 +1120,8 @@ Usage:
   hd new <branch> [--base REF] [--layout NAME] [--no-open]
                                         Create a new worktree; keep workspace closed with --no-open
   hd open <branch> [--layout NAME]      Open an existing worktree
-  hd list                               List checkouts and Herdr state
-  hd close [-y]                         Close current Herdr workspace
+  hd list [--json]                      List checkouts, Herdr state, and agents
+  hd close [-y|--yes]                   Close current Herdr workspace
   hd remove [branch|path]               Archive files and remove linked worktree
   hd rm [branch|path]                   Alias for hd remove
   hd layout save [name]                 Save current Herdr tab layout globally
@@ -785,7 +1134,7 @@ Rules:
   hd new    requires that the branch is not already checked out in a worktree.
   --no-open creates the worktree but leaves its Herdr workspace closed.
   hd open   requires that the branch already has a Git worktree checkout.
-  hd close  keeps the Git worktree. Use -y to confirm workspace and group closure.
+  hd close  closes Herdr state only; -y/--yes skips close confirmations.
   hd remove archives files under <primary>/<folder>/<worktree-name>/ and keeps the branch.
             Folders: ${WORKTREE_ARCHIVE_DIRS[*]}
   --layout  is a bootstrap layout only; existing Herdr workspaces are focused unchanged.
@@ -828,15 +1177,27 @@ main() {
       open_worktree "$@"
       ;;
     list)
-      (( $# == 0 )) || die "Usage: hd list"
+      local list_json=0
+      while (( $# )); do
+        case "$1" in
+          --json) list_json=1; shift ;;
+          *) die "Usage: hd list [--json]" ;;
+        esac
+      done
       require_deps
-      list_workspaces
+      list_workspaces "$list_json"
       ;;
     close)
-      [[ $# -eq 0 || ( $# -eq 1 && "${1:-}" == -y ) ]] || die "Usage: hd close [-y]"
+      local close_yes=0
+      while (( $# )); do
+        case "$1" in
+          -y|--yes) close_yes=1; shift ;;
+          *) die "Usage: hd close [-y|--yes]" ;;
+        esac
+      done
       need herdr
       need jq
-      close_workspace "$@"
+      close_workspace "$close_yes"
       ;;
     rm|remove)
       (( $# <= 1 )) || die "Usage: hd $cmd [branch|path]"
