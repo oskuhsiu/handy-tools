@@ -10,7 +10,7 @@ Git checkout / worktree
 + reusable Herdr layout
 ```
 
-Current version: **0.6.1**
+Current version: **0.6.4**
 
 ## Install
 
@@ -37,6 +37,7 @@ hd new <branch> [--base REF] [--layout NAME] [--no-open]
 hd open <branch> [--layout NAME]
 hd list
 hd close [-y]
+hd remove [branch|path]
 hd rm [branch|path]
 hd layout save [name]
 hd layout init [name]
@@ -62,7 +63,7 @@ hd close
 → close the current Herdr workspace; keep the Git checkout
 ```
 
-`hd rm` removes a linked worktree but **never deletes the Git branch**.
+`hd remove` and `hd rm` remove a linked worktree and **keep the Git branch**.
 
 ## Worktree behavior
 
@@ -325,10 +326,21 @@ To actually delete a linked Git checkout, use `hd rm` instead. `hd close` never 
 ## Removing a worktree
 
 ```bash
-hd rm feature/login
+hd remove feature/login
 ```
 
-`hd rm` removes the linked checkout but never deletes the Git branch. It does not use `--force`; Git remains the final safety check for modified or untracked files.
+`hd remove` and its alias `hd rm` accept a branch or a checkout path. Omit the argument to select a linked worktree interactively.
+
+Before removing the checkout, `hd` saves files from its top-level `plan/` and `plans/` directories in the primary checkout. The archive uses the worktree directory name, even when the branch name differs. The example below uses a checkout named `login-test`.
+
+| Worktree | Primary checkout |
+| --- | --- |
+| `plan/notes.md` | `plan/login-test/notes.md` |
+| `plans/auth/tickets/01.md` | `plans/login-test/auth/tickets/01.md` |
+
+`hd` moves untracked files, including ignored files, and copies clean tracked files. Pending tracked changes, unrelated untracked files, or conflicting archive paths stop removal. `hd` never uses `--force`. If Git or Herdr fails after archiving, saved files remain in the primary checkout. You can retry after resolving the error.
+
+To include another top-level directory, add its name to `WORKTREE_ARCHIVE_DIRS` in `hd` before installing.
 
 If checkout files remain after Git removes the worktree registration, `hd rm` reports the remaining path and exits with an error. `hd list` shows worktrees that are still registered with Git.
 
